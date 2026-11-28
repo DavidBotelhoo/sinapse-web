@@ -1,0 +1,18 @@
+# Deploy na Netlify. O adaptador oficial de Next.js entra sozinho (detecta o framework);
+# a versao do pnpm vem do "packageManager" do package.json.
+# Variaveis (painel da Netlify > Site configuration > Environment variables):
+#   NEXT_PUBLIC_API_URL = https://api.<dominio>   (vai para o navegador; fixada no build)
+#   API_URL             = https://api.<dominio>   (Server Components)
+
+[build]
+  command = "pnpm build"
+  publish = ".next"
+  # Cada deploy de producao gasta creditos do plano gratis. Pula o build quando o commit so
+  # mexe em documentacao (docs/ tem as telas e o design system, que nao vao para o site).
+  # Sai com 0 (pula) se nao houver diferenca fora desses caminhos. No primeiro deploy (ou num
+  # redeploy do mesmo commit) os dois refs sao iguais e o build roda.
+  ignore = "test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)docs' ':(exclude)*.md' ':(exclude).github'"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_TELEMETRY_DISABLED = "1"

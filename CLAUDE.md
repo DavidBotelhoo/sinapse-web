@@ -52,6 +52,7 @@ src/
   styles/
     sinapse-theme.css
 proxy.ts         proteção das rotas do grupo (app); no Next 16 substitui o middleware.ts
+netlify.toml     deploy na Netlify (build, Node 24, pula commits só de documentação)
 ```
 
 Rotas em português, como acima.

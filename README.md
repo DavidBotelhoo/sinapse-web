@@ -50,6 +50,19 @@ Para testar a assinatura sem gateway, a API usa o provedor de teste (`BILLING_PR
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm api:types` | Gera `src/lib/api/schema.d.ts` a partir de `${API_URL}/docs-json`; rode depois de cada mudança na API |
 
+## Deploy (Netlify)
+
+O `netlify.toml` já traz o build (`pnpm build`, Node 24); o adaptador de Next.js da Netlify entra sozinho. A API fica em outro lugar (README do `sinapse-api`, seção "Deploy gratuito").
+
+1. Na Netlify: Add new project > o repositório `sinapse-web`. Production branch: `main`.
+2. Variáveis (Site configuration > Environment variables):
+   - `NEXT_PUBLIC_API_URL=https://api.<dominio>` (vai para o navegador e fica fixa no build: mudou, faça um novo deploy)
+   - `API_URL=https://api.<dominio>` (Server Components)
+3. Domain management: adicione `<dominio>` e crie no Cloudflare o registro que a Netlify pedir. O web precisa ficar no mesmo domínio pai da API, senão os cookies de login não passam.
+4. Confira: a landing mostra os preços (vêm de `GET /v1/billing/plans`), dá para criar conta, entrar e abrir `/inicio`.
+
+**Créditos do plano grátis:** são 300 por mês e cada deploy de produção gasta 15. O `netlify.toml` pula o build quando o commit só muda documentação (`docs/`, `*.md`, `.github/`). Com umas 10 pessoas, tráfego e requisições gastam pouco; o que pesa é a quantidade de deploys.
+
 ## Onde está cada coisa
 
 - `CLAUDE.md`: stack, estrutura de pastas e regras do design system.
