@@ -3,6 +3,7 @@ import { z } from "zod";
 export const loginSchema = z.object({
   email: z.string().trim().min(1, "Confira o email.").email("Confira o email: falta algo, como o .com"),
   password: z.string().min(1, "Digite sua senha."),
+  rememberMe: z.boolean(),
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;

@@ -1,5 +1,6 @@
 export * from "./Button";
 export * from "./TextField";
+export * from "./Checkbox";
 export * from "./Tag";
 export * from "./Chip";
 export * from "./Avatar";

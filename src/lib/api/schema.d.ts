@@ -767,6 +767,11 @@ export interface components {
             email: string;
             /** @example minha-senha */
             password: string;
+            /**
+             * @description "Manter conectado". true: 30 dias, renovados a cada uso. false: a sessao acaba ao fechar o navegador ou depois de 12 horas sem uso.
+             * @default true
+             */
+            rememberMe: boolean;
         };
         ForgotPasswordDto: {
             /**

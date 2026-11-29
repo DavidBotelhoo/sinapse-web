@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { PasswordField, TextField, Form } from "@/components/ui/TextField";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
 import { api } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/base";
@@ -28,7 +29,7 @@ export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     mode: "onBlur",
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: "", password: "", rememberMe: true },
   });
 
   useEffect(() => {
@@ -96,8 +97,8 @@ export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
           emailRef.current = el;
         }}
       />
-      {/* O link vem depois do campo: na ordem do Tab, Email → Senha → Esqueci minha senha → Entrar. */}
-      <div className="grid gap-2">
+      {/* Depois do campo, na ordem do Tab: Senha → Manter conectado → Esqueci minha senha → Entrar. */}
+      <div className="grid gap-1">
         <PasswordField
           label="Senha"
           autoComplete="current-password"
@@ -105,12 +106,16 @@ export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
           error={errors.password?.message}
           {...register("password")}
         />
-        <Link
-          href="/redefinir-senha"
-          className="justify-self-end font-sans font-medium text-[13px] leading-[18px] text-primary underline underline-offset-4 hover:text-primary-hover"
-        >
-          Esqueci minha senha
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 -mb-2">
+          {/* defaultChecked: o HTML do servidor já vem marcado, sem piscar até o JS carregar. */}
+          <Checkbox label="Manter conectado" defaultChecked {...register("rememberMe")} />
+          <Link
+            href="/redefinir-senha"
+            className="font-sans font-medium text-[13px] leading-[18px] text-primary underline underline-offset-4 hover:text-primary-hover"
+          >
+            Esqueci minha senha
+          </Link>
+        </div>
       </div>
       <Button type="submit" variant="primary" block loading={isSubmitting || mutation.isPending} loadingText="Entrando…">
         Entrar
