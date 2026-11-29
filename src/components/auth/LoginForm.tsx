@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { api } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/base";
 import { loginSchema, type LoginValues } from "./schemas";
+import { safeNext } from "./safeNext";
 
 export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
   const router = useRouter();
@@ -42,9 +43,7 @@ export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
       if (data) queryClient.setQueryData(["me"], data);
-      const next = params?.get("next") ?? "/inicio";
-      const safe = next.startsWith("/") && !next.startsWith("//") ? next : "/inicio";
-      router.replace(safe);
+      router.replace(safeNext(params?.get("next")));
     },
     onError: (err) => {
       if (!isApiError(err)) {
@@ -97,21 +96,22 @@ export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
           emailRef.current = el;
         }}
       />
-      <PasswordField
-        label="Senha"
-        autoComplete="current-password"
-        placeholder="Sua senha"
-        error={errors.password?.message}
-        action={
-          <Link
-            href="/redefinir-senha"
-            className="text-primary underline underline-offset-4 hover:text-primary-hover"
-          >
-            Esqueci minha senha
-          </Link>
-        }
-        {...register("password")}
-      />
+      {/* O link vem depois do campo: na ordem do Tab, Email → Senha → Esqueci minha senha → Entrar. */}
+      <div className="grid gap-2">
+        <PasswordField
+          label="Senha"
+          autoComplete="current-password"
+          placeholder="Sua senha"
+          error={errors.password?.message}
+          {...register("password")}
+        />
+        <Link
+          href="/redefinir-senha"
+          className="justify-self-end font-sans font-medium text-[13px] leading-[18px] text-primary underline underline-offset-4 hover:text-primary-hover"
+        >
+          Esqueci minha senha
+        </Link>
+      </div>
       <Button type="submit" variant="primary" block loading={isSubmitting || mutation.isPending} loadingText="Entrando…">
         Entrar
       </Button>

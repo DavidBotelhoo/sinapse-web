@@ -8,7 +8,9 @@ type ErrorBody = { error: ApiErrorBody };
 
 let pendingRefresh: Promise<boolean> | null = null;
 
-async function refreshOnce(): Promise<boolean> {
+// Uma renovação por vez: o token de renovação muda a cada uso, e usar o mesmo duas vezes faz
+// a API encerrar todas as sessões da pessoa. Também usada em /entrar (SilentRefresh).
+export async function refreshOnce(): Promise<boolean> {
   if (!pendingRefresh) {
     pendingRefresh = (async () => {
       try {

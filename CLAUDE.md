@@ -135,7 +135,8 @@ Português do Brasil, tratando o usuário por "você". Botões no infinitivo e s
 
 - A API fica em `api.<domínio>` e grava dois cookies `httpOnly`, `Secure`, `SameSite=Lax` no domínio pai: o de acesso, que dura pouco, e o de renovação. O front nunca lê nem guarda tokens.
 - O cliente chama a API com `credentials: "include"`. Os Server Components repassam o cabeçalho `cookie` da requisição.
-- `proxy.ts` só checa se o cookie de sessão existe e redireciona `(app)/*` para `/entrar`. A autorização de verdade é sempre da API.
+- `proxy.ts` só checa se o cookie de acesso existe e redireciona `(app)/*` para `/entrar?next=…`. A autorização de verdade é sempre da API.
+- O cookie de renovação só vai para `/v1/auth` da API: nem o proxy nem os Server Components o veem. Por isso `/entrar` tenta `POST /auth/refresh` pelo navegador ao abrir (`SilentRefresh`) e, se der certo, segue para o `next` sem pedir a senha. Toda renovação passa por `refreshOnce` (`lib/api/client.ts`): usar o mesmo token de renovação duas vezes faz a API encerrar todas as sessões.
 - Uma resposta 401 tenta `POST /auth/refresh` uma vez e, se falhar, leva para `/entrar`.
 
 ## Variáveis de ambiente
