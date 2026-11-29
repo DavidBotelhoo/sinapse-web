@@ -1,0 +1,30 @@
+// Deploy no Cloudflare Workers pelo adaptador OpenNext (README, "Deploy (Cloudflare Workers)").
+// O site precisa do plano pago do Workers: no gratis, o limite de CPU e de 10 ms por requisicao
+// e a landing gasta uns 20 ms para ser montada.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sinapse-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+
+  // Cache do Next (open-next.config.ts): paginas e fetch com revalidate ficam no R2, e a fila
+  // (Durable Object) refaz em segundo plano a pagina vencida, chamando o proprio worker.
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "sinapse-web-cache" }],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sinapse-web" }],
+
+  // As paginas logadas fazem varias chamadas a API (nos EUA): o Cloudflare passa a rodar o worker
+  // perto dela, em vez de perto de quem visita, quando isso deixar a resposta mais rapida.
+  "placement": { "mode": "smart" },
+
+  // Por padrao o wrangler acrescenta __name(...) nas funcoes. Os scripts que o Next e o
+  // next-themes escrevem direto na pagina (function.toString) quebram no navegador com isso.
+  "keep_names": false,
+
+  "observability": { "enabled": true }
+}

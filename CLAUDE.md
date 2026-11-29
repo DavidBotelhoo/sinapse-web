@@ -52,7 +52,9 @@ src/
   styles/
     sinapse-theme.css
 proxy.ts         proteção das rotas do grupo (app); no Next 16 substitui o middleware.ts
-netlify.toml     deploy na Netlify (build, Node 24, pula commits só de documentação)
+wrangler.jsonc   o worker do Cloudflare (deploy; README, "Deploy (Cloudflare Workers)")
+open-next.config.ts  cache do Next no Cloudflare (R2 + fila em Durable Object)
+netlify.toml     deploy antigo na Netlify, até a troca de DNS
 ```
 
 Rotas em português, como acima.
@@ -154,6 +156,8 @@ pnpm build        # build de produção
 pnpm lint         # ESLint
 pnpm typecheck    # tsc --noEmit
 pnpm api:types    # openapi-typescript $API_URL/docs-json -o src/lib/api/schema.d.ts
+pnpm cf:build     # build para o Cloudflare Workers (.open-next/)
+pnpm cf:preview   # serve esse build no motor do Cloudflare, local
 ```
 
 ## Como trabalhar

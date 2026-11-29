@@ -39,4 +39,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm build
+      # Build para o Cloudflare Workers: roda o next build e empacota o worker. Pega cedo uma
+      # versao do Next que o adaptador (OpenNext) ainda nao suporta.
+      - run: pnpm cf:build

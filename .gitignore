@@ -11,6 +11,11 @@ next-env.d.ts
 dist/
 *.tsbuildinfo
 
+# cloudflare (pnpm cf:build e wrangler)
+.open-next/
+.wrangler/
+.dev.vars*
+
 # env
 .env
 .env*.local
