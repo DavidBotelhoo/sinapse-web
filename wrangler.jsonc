@@ -9,6 +9,14 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
 
+  // O site fica so no dominio: o login depende dos cookies do dominio pai (a API esta em api.),
+  // entao *.workers.dev e as URLs de versao nao servem. No deploy pelo Workers Builds, o wrangler
+  // troca sozinho um registro DNS que ja exista para o dominio. O www redireciona por uma regra
+  // no painel (Rules > Redirect Rules), nao por aqui.
+  "routes": [{ "pattern": "sinapseapp.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+
   // Cache do Next (open-next.config.ts): paginas e fetch com revalidate ficam no R2, e a fila
   // (Durable Object) refaz em segundo plano a pagina vencida, chamando o proprio worker.
   "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "sinapse-web-cache" }],
