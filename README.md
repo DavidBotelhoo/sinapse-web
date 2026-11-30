@@ -69,7 +69,7 @@ Uma vez, no painel do Cloudflare:
    - Node vem do `.node-version` (24), e o pnpm, do `packageManager` do `package.json`.
 4. **Domínio:** o DNS do `<dominio>` precisa estar no Cloudflare (domínio próprio em Workers exige a zona ativa). O site precisa ficar no mesmo domínio pai da API, senão os cookies de login não passam.
    - O registro `api` (Render) fica em **DNS only** (nuvem cinza). Com o proxy do Cloudflare, as requisições ganham mais um salto e o `TRUST_PROXY` da API deixa de valer.
-   - Ligue o domínio pelo `wrangler.jsonc`: acrescente `"routes": [{ "pattern": "<dominio>", "custom_domain": true }]` e `"workers_dev": false`, para o site não ficar também em `*.workers.dev`, onde o login não funciona. No deploy pelo Workers Builds, o wrangler troca sozinho o registro que já existir para o domínio (no terminal, ele pergunta antes).
+   - Ligue o domínio pelo `wrangler.jsonc`: acrescente `"routes": [{ "pattern": "<dominio>", "custom_domain": true }]` e `"workers_dev": false`, para o site não ficar também em `*.workers.dev`, onde o login não funciona. O domínio não pode ter outro registro (A, CNAME) criado à mão: o Cloudflare recusa o deploy (código 100117). Apague o antigo logo antes do deploy; entre um e outro o site fica fora do ar.
    - `www`: registro `CNAME www → <dominio>` com proxy (nuvem laranja) e, em Rules > Redirect Rules, o modelo "Redirect from WWW to root".
 5. **Confira:** a landing mostra os preços (vêm de `GET /v1/billing/plans`), dá para criar conta, entrar e abrir `/inicio`.
 

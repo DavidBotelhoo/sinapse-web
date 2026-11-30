@@ -10,9 +10,9 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
 
   // O site fica so no dominio: o login depende dos cookies do dominio pai (a API esta em api.),
-  // entao *.workers.dev e as URLs de versao nao servem. No deploy pelo Workers Builds, o wrangler
-  // troca sozinho um registro DNS que ja exista para o dominio. O www redireciona por uma regra
-  // no painel (Rules > Redirect Rules), nao por aqui.
+  // entao *.workers.dev e as URLs de versao nao servem. O dominio nao pode ter outro registro DNS
+  // criado a mao (A, CNAME): o Cloudflare recusa o deploy (codigo 100117) ate apagar. O www
+  // redireciona por uma regra no painel (Rules > Redirect Rules), nao por aqui.
   "routes": [{ "pattern": "sinapseapp.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
