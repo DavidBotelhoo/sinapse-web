@@ -33,7 +33,7 @@ export function ImportPreviewList({ pairs, limit = 20, className }: ImportPrevie
                 Sem resposta no arquivo
               </span>
             ) : (
-              <span className="font-sans text-[14px] leading-5 text-ink-muted">{pair.answer}</span>
+              <span className="font-sans text-[14px] leading-5 text-ink-muted whitespace-pre-line">{pair.answer}</span>
             )}
           </li>
         );

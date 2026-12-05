@@ -10,7 +10,40 @@ export const LONG_TEXT_CHARS = 110;
 
 function isLong(node: ReactNode, force?: boolean) {
   if (force !== undefined) return force;
-  return typeof node === "string" && node.length > LONG_TEXT_CHARS;
+  // Mais de um parágrafo também pede o texto corrido: Bricolage 24px em várias linhas vira muro.
+  return typeof node === "string" && (node.length > LONG_TEXT_CHARS || node.includes("\n"));
+}
+
+/**
+ * Mostra o texto do card como foi escrito: cada quebra de linha do arquivo importado vira um
+ * parágrafo (a API junta as linhas da resposta com "\n"). Fora de string, renderiza como veio.
+ */
+function CardText({ children, className }: { children: ReactNode; className?: string }) {
+  if (typeof children !== "string" || !children.includes("\n")) {
+    return <p className={cn("m-0 whitespace-pre-line", className)}>{children}</p>;
+  }
+  const paragraphs = children.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      {paragraphs.map((p, i) => (
+        <p key={i} className="m-0">
+          {p}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Área do texto que rola quando ele passa da altura do card. O `my-auto` centraliza o texto
+ * curto sem cortar o começo do longo (com `items-center` o topo sumiria fora da rolagem).
+ */
+function ScrollArea({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain -mr-3 pr-3 [scrollbar-width:thin]">
+      <div className="my-auto">{children}</div>
+    </div>
+  );
 }
 
 export type FlashcardProps = {
@@ -27,6 +60,11 @@ export type FlashcardProps = {
   className?: string;
   /** Altura mínima do card (padrão `min-h-80`). */
   innerClassName?: string;
+  /**
+   * Altura máxima de cada face (padrão `max-h-[70dvh]`). Passou disso, o texto rola dentro do
+   * card e o resto (meta, dica, pergunta repetida) fica no lugar.
+   */
+  faceMaxClassName?: string;
 };
 
 export function Flashcard({
@@ -40,6 +78,7 @@ export function Flashcard({
   autoFocus,
   className,
   innerClassName,
+  faceMaxClassName = "max-h-[70dvh]",
 }: FlashcardProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -59,7 +98,7 @@ export function Flashcard({
   }
 
   const meta = [subject, year].filter(Boolean).join(" · ");
-  const textBase = "m-0 flex-1 flex items-center text-ink text-pretty";
+  const textBase = "text-ink text-pretty";
   const textShort = "font-display font-semibold text-card-question";
   const textLong = "font-sans font-normal text-body-lg";
 
@@ -83,12 +122,14 @@ export function Flashcard({
           innerClassName,
         )}
       >
-        <Face side="front" flipped={flipped}>
+        <Face side="front" flipped={flipped} className={faceMaxClassName}>
           <div className="flex items-center justify-between gap-2 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
             <span>{meta}</span>
             <Tag>Pergunta</Tag>
           </div>
-          <p className={cn(textBase, isLong(question) ? textLong : textShort)}>{question}</p>
+          <ScrollArea>
+            <CardText className={cn(textBase, isLong(question) ? textLong : textShort)}>{question}</CardText>
+          </ScrollArea>
           <p className="m-0 text-center font-sans font-medium text-[12px] leading-4 text-ink-muted">
             <span className="[@media(hover:none)]:hidden">
               Pense na resposta. Depois clique no card ou aperte Espaço.
@@ -98,7 +139,7 @@ export function Flashcard({
             </span>
           </p>
         </Face>
-        <Face side="back" flipped={flipped}>
+        <Face side="back" flipped={flipped} className={faceMaxClassName}>
           <div className="flex items-center justify-between gap-2 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
             <span className="inline-flex items-center gap-[6px] text-primary [&_svg]:size-4">
               <Sparkles aria-hidden strokeWidth={1.75} />
@@ -106,11 +147,13 @@ export function Flashcard({
             </span>
             {meta ? <span>{meta}</span> : null}
           </div>
-          <p className="m-0 pb-4 border-b border-line font-sans font-medium text-[14px] leading-5 text-ink-muted">
+          <p className="m-0 pb-4 border-b border-line font-sans font-medium text-[14px] leading-5 text-ink-muted line-clamp-3 shrink-0">
             {question}
           </p>
           {/* Sempre no DOM: a altura do card não muda ao virar. */}
-          <p className={cn(textBase, isLong(answer, longAnswer) ? textLong : textShort)}>{answer}</p>
+          <ScrollArea>
+            <CardText className={cn(textBase, isLong(answer, longAnswer) ? textLong : textShort)}>{answer}</CardText>
+          </ScrollArea>
         </Face>
       </div>
       <span className="sr-only" aria-live="polite">
@@ -123,10 +166,12 @@ export function Flashcard({
 function Face({
   side,
   flipped,
+  className,
   children,
 }: {
   side: "front" | "back";
   flipped: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   const isBack = side === "back";
@@ -135,13 +180,14 @@ function Face({
     <div
       aria-hidden={!visible}
       className={cn(
-        "col-start-1 row-start-1 flex flex-col gap-4 p-6 md:p-8 rounded-xl border border-line bg-surface shadow-md",
+        "col-start-1 row-start-1 min-h-0 flex flex-col gap-4 p-6 md:p-8 rounded-xl border border-line bg-surface shadow-md",
         "[backface-visibility:hidden]",
         isBack && "[transform:rotateY(180deg)]",
         // Movimento reduzido: sem giro, as faces trocam por opacidade.
         "motion-reduce:[backface-visibility:visible] motion-reduce:transition-opacity motion-reduce:duration-(--dur-base) motion-reduce:ease-linear",
         isBack && "motion-reduce:[transform:none]",
         visible ? "motion-reduce:opacity-100" : "motion-reduce:opacity-0",
+        className,
       )}
     >
       {children}

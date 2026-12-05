@@ -55,7 +55,7 @@ export function CardRow({ index, card, showAnswers, canEdit, onEdit, editButtonI
 
       <span
         className={cn(
-          "col-span-full md:col-span-1 md:col-start-3 md:row-start-1 font-sans text-[15px] leading-[22px] text-ink-muted",
+          "col-span-full md:col-span-1 md:col-start-3 md:row-start-1 font-sans text-[15px] leading-[22px] text-ink-muted whitespace-pre-line",
           status ? "row-start-3" : "row-start-2",
         )}
       >
