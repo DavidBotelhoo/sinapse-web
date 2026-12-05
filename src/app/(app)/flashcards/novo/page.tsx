@@ -3,12 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Layers } from "lucide-react";
+import { ArrowLeft, Layers, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FileDrop, type FileDropState } from "@/components/ui/FileDrop";
 import { Tag } from "@/components/ui/Tag";
 import { ImportFileCard } from "@/components/decks/ImportFileCard";
 import { ImportPreviewList } from "@/components/decks/ImportPreviewList";
+import { ImportPromptNotice } from "@/components/decks/ImportPromptNotice";
 import { DeckForm, type DeckFormValues } from "@/components/decks/DeckForm";
 import { MissingLine, type MissingStep } from "@/components/decks/CreateDeckSteps";
 import { useCourseQuery } from "@/lib/api/courses";
@@ -128,6 +129,12 @@ export default function CriarDeckPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-[3fr_2fr] md:items-start">
           <div className="min-w-0 flex flex-col gap-6">
+            {!file ? (
+              <Section icon={<Lightbulb strokeWidth={1.75} />} title="Ainda não criamos decks a partir do seu resumo">
+                <ImportPromptNotice />
+              </Section>
+            ) : null}
+
             <Section step="1" title="Arquivo">
               {!file ? (
                 <FileDrop state={dropState} onFile={onPickFile} />

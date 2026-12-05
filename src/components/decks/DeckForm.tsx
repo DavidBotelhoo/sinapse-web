@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Globe, Lock, Search } from "lucide-react";
+import { ChevronDown, ChevronUp, Globe, Lock, Search } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { Chip, Chips } from "@/components/ui/Chip";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import type { Visibility } from "@/lib/api/decks";
 import type { Subject } from "@/lib/api/courses";
+
+/** Quantas matérias aparecem antes de "Mostrar mais". */
+const SUBJECTS_COLLAPSED = 10;
 
 export type DeckFormValues = {
   name: string;
@@ -36,13 +40,24 @@ export function DeckForm({
   nameHint = "Aparece na sua lista e, se for público, na Comunidade.",
 }: DeckFormProps) {
   const [query, setQuery] = useState("");
+  const [showAllSubjects, setShowAllSubjects] = useState(false);
 
   const selected = useMemo(() => new Set(value.subjectIds), [value.subjectIds]);
+  const searching = query.trim().length > 0;
   const filtered = useMemo(() => {
-    if (!query.trim()) return subjects;
+    if (!searching) return subjects;
     const q = query.trim().toLowerCase();
     return subjects.filter((s) => s.name.toLowerCase().includes(q));
-  }, [subjects, query]);
+  }, [subjects, query, searching]);
+
+  // Recolhido, mostra as primeiras matérias e também as já escolhidas que ficariam escondidas
+  // (por exemplo, uma achada pela busca). Na busca, mostra todos os resultados.
+  const collapsible = !searching && subjects.length > SUBJECTS_COLLAPSED;
+  const visible = useMemo(() => {
+    if (!collapsible || showAllSubjects) return filtered;
+    return filtered.filter((s, i) => i < SUBJECTS_COLLAPSED || selected.has(s.id));
+  }, [collapsible, showAllSubjects, filtered, selected]);
+  const hiddenCount = filtered.length - visible.length;
 
   function patch(next: Partial<DeckFormValues>) {
     onChange({ ...value, ...next });
@@ -102,13 +117,25 @@ export function DeckForm({
           {filtered.length === 0 ? (
             <span className="font-sans text-[13px] text-ink-muted">Nenhuma matéria encontrada</span>
           ) : (
-            filtered.map((s) => (
+            visible.map((s) => (
               <Chip key={s.id} selected={selected.has(s.id)} onClick={() => toggleSubject(s.id)}>
                 {s.name}
               </Chip>
             ))
           )}
         </Chips>
+        {collapsible && (hiddenCount > 0 || showAllSubjects) ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="justify-self-start -ml-2 px-2"
+            aria-expanded={showAllSubjects}
+            onClick={() => setShowAllSubjects((v) => !v)}
+            iconRight={showAllSubjects ? <ChevronUp strokeWidth={1.75} /> : <ChevronDown strokeWidth={1.75} />}
+          >
+            {showAllSubjects ? "Mostrar menos" : `Mostrar mais (${hiddenCount})`}
+          </Button>
+        ) : null}
       </div>
 
       {showVisibility ? (

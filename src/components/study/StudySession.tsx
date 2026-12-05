@@ -296,6 +296,8 @@ export function StudySession({ session }: { session: Session }) {
                 flipped={flipped}
                 onFlip={flip}
                 innerClassName="min-h-[min(520px,calc(100dvh-200px))] md:min-h-[380px]"
+                // Resposta longa rola dentro do card: os botões de avaliação continuam à vista.
+                faceMaxClassName="max-h-[calc(100dvh-200px)] md:max-h-[max(380px,calc(100dvh-340px))]"
               />
             </div>
 
