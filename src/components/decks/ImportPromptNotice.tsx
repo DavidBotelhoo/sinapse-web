@@ -23,7 +23,7 @@ Conteúdo:
 - Um conceito por card, com pergunta clara e resposta direta.
 - Use só o que está no resumo e cubra todos os pontos importantes.
 
-Entregue como arquivo Word (.docx). Se não puder gerar arquivo, mostre só o texto, para eu colar no Word e salvar.
+Entregue como arquivo PDF. Se não puder gerar arquivo, mostre só o texto, para eu colar num documento e salvar em PDF.
 
 Meu resumo:
 [cole ou anexe seu resumo aqui]`;
