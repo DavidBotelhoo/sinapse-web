@@ -409,7 +409,7 @@ a.sn-deck:hover, .sn-deck--interactive:hover { transform: translateY(-2px); box-
 }
 
 /* Rating buttons */
-.sn-rate { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+.sn-rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
 .sn-rate__btn {
   display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 56px; padding: 0 var(--space-3);
   border: 1.5px solid transparent; border-radius: var(--radius-lg); font: 700 15px/20px var(--font-sans); cursor: pointer;
@@ -420,6 +420,7 @@ a.sn-deck:hover, .sn-deck--interactive:hover { transform: translateY(-2px); box-
 .sn-rate__btn .sn-kbd { margin-left: var(--space-1); }
 .sn-rate__btn--again { background: var(--again-soft); color: var(--on-again-soft); }
 .sn-rate__btn--hard { background: var(--hard-soft); color: var(--on-hard-soft); }
+.sn-rate__btn--good { background: var(--good-soft); color: var(--on-good-soft); }
 .sn-rate__btn--easy { background: var(--easy-soft); color: var(--on-easy-soft); }
 .sn-rate[data-hidden] { visibility: hidden; opacity: 0; transform: translateY(8px); }
 .sn-rate { transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s; }
@@ -442,12 +443,13 @@ a.sn-deck:hover, .sn-deck--interactive:hover { transform: translateY(-2px); box-
 .sn-breakdown { display: grid; gap: var(--space-3); }
 .sn-breakdown__bar { display: flex; gap: 3px; height: 12px; }
 .sn-breakdown__bar > span { flex: var(--n) 1 0; border-radius: 4px; }
-.sn-breakdown__legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.sn-breakdown__legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .sn-breakdown__legend li { display: flex; align-items: center; gap: 8px; font: 500 13px/18px var(--font-sans); color: var(--ink-muted); }
 .sn-breakdown__legend b { margin-left: auto; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .sn-dot { width: 10px; height: 10px; flex: none; border-radius: 3px; }
 .sn-mark--again { background: var(--again); }
 .sn-mark--hard { background: var(--hard); }
+.sn-mark--good { background: var(--good); }
 .sn-mark--easy { background: var(--easy); }
 .sn-summary__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin: 0; }
 .sn-summary__facts > div { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-2); }
