@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Wordmark } from "@/components/app/Wordmark";
 import { AuthFlair } from "@/components/marketing/AuthFlair";
@@ -16,6 +17,7 @@ export function AuthPanel({ initialMode }: { initialMode: AuthMode }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [focusTarget, setFocusTarget] = useState<AuthMode | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const t = useTranslations();
 
   function switchTo(next: AuthMode) {
     if (next === mode) return;
@@ -23,7 +25,7 @@ export function AuthPanel({ initialMode }: { initialMode: AuthMode }) {
     const path = next === "login" ? "/entrar" : "/criar-conta";
     if (typeof window !== "undefined") {
       window.history.replaceState({}, "", path);
-      document.title = next === "login" ? "Entrar · Sinapse" : "Criar conta · Sinapse";
+      document.title = next === "login" ? t("metadata.signIn") : t("metadata.signUp");
     }
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setFocusTarget(next), DUR_AUTH_MS);
@@ -62,7 +64,7 @@ export function AuthPanel({ initialMode }: { initialMode: AuthMode }) {
       >
         {/* Cadastro */}
         <section
-          aria-label="Criar conta"
+          aria-label={t("auth.signUpTitle")}
           inert={!isSignup}
           className={cn(
             // Desktop (≥720px): metade esquerda, com transição de opacidade/translate
@@ -79,14 +81,14 @@ export function AuthPanel({ initialMode }: { initialMode: AuthMode }) {
             "@max-[720px]:col-start-1 @max-[720px]:row-start-1 @max-[720px]:self-start @max-[720px]:flex @max-[720px]:flex-col @max-[720px]:gap-5 @max-[720px]:p-8 @max-[720px]:px-6 @max-[720px]:rounded-xl @max-[720px]:bg-surface @max-[720px]:shadow-lg @max-[720px]:[backface-visibility:hidden] @max-[720px]:[transform:rotateY(180deg)]",
           )}
         >
-          <AuthHeader title="Criar conta" subtitle="Leva menos de um minuto." />
+          <AuthHeader title={t("auth.signUpTitle")} subtitle={t("auth.signUpSubtitle")} />
           <RegisterForm focusOnMount={focusTarget === "signup"} />
           <SwitchFooter mode="signup" onSwitch={switchTo} />
         </section>
 
         {/* Login */}
         <section
-          aria-label="Entrar"
+          aria-label={t("auth.signInTitle")}
           inert={!isLogin}
           className={cn(
             "@[720px]:col-start-2 @[720px]:row-start-1 @[720px]:flex @[720px]:flex-col @[720px]:justify-center @[720px]:gap-6 @[720px]:p-10 @[720px]:min-w-0",
@@ -100,7 +102,7 @@ export function AuthPanel({ initialMode }: { initialMode: AuthMode }) {
             "@max-[720px]:col-start-1 @max-[720px]:row-start-1 @max-[720px]:self-start @max-[720px]:flex @max-[720px]:flex-col @max-[720px]:gap-5 @max-[720px]:p-8 @max-[720px]:px-6 @max-[720px]:rounded-xl @max-[720px]:bg-surface @max-[720px]:shadow-lg @max-[720px]:[backface-visibility:hidden]",
           )}
         >
-          <AuthHeader title="Entrar" subtitle="Que bom te ver de novo." />
+          <AuthHeader title={t("auth.signInTitle")} subtitle={t("auth.signInSubtitle")} />
           <LoginForm focusOnMount={focusTarget === "login"} />
           <SwitchFooter mode="login" onSwitch={switchTo} />
         </section>
@@ -118,17 +120,17 @@ export function AuthPanel({ initialMode }: { initialMode: AuthMode }) {
           <Pitch
             mode="login"
             visible={isLogin}
-            title="Novo por aqui?"
-            body="Crie sua conta e transforme seus resumos em flashcards em poucos minutos."
-            buttonLabel="Criar conta"
+            title={t("auth.newHereTitle")}
+            body={t("auth.newHereBody")}
+            buttonLabel={t("auth.createAccount")}
             onSwitch={() => switchTo("signup")}
           />
           <Pitch
             mode="signup"
             visible={isSignup}
-            title="Já tem conta?"
-            body="Entre e continue de onde parou. Sua sequência de estudos está te esperando."
-            buttonLabel="Entrar"
+            title={t("auth.haveAccountTitle")}
+            body={t("auth.haveAccountBody")}
+            buttonLabel={t("auth.signIn")}
             onSwitch={() => switchTo("login")}
           />
         </div>
@@ -156,9 +158,10 @@ function SwitchFooter({
   onSwitch: (next: AuthMode) => void;
 }) {
   // No desktop esse pé some (fica no overlay). No celular aparece.
+  const t = useTranslations("auth");
   const next: AuthMode = mode === "login" ? "signup" : "login";
-  const prompt = mode === "login" ? "Ainda não tem conta?" : "Já tem conta?";
-  const label = mode === "login" ? "Criar conta" : "Entrar";
+  const prompt = mode === "login" ? t("noAccountPrompt") : t("haveAccountTitle");
+  const label = mode === "login" ? t("createAccount") : t("signIn");
   return (
     <p className="hidden @max-[720px]:block m-0 text-center text-ink-muted">
       {prompt}{" "}

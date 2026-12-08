@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { usePersistTheme } from "@/components/app/MeProvider";
@@ -11,11 +12,12 @@ import { ProfileCard } from "./ProfileCard";
 /** Aparência: só no celular (no desktop o tema fica na sidebar). */
 export function AppearanceCard() {
   const persistTheme = usePersistTheme();
+  const t = useTranslations("profile");
   return (
     <ProfileCard
       titleId="pf-aparencia"
-      title="Aparência"
-      subtitle="Escuro é bom para estudar à noite."
+      title={t("appearanceTitle")}
+      subtitle={t("appearanceSubtitle")}
       className="md:hidden"
     >
       <ThemeToggle onChange={persistTheme} />
@@ -35,15 +37,16 @@ function useSignOut() {
 /** Sair da conta: card no desktop, link centralizado no celular. */
 export function SignOutCard() {
   const { signOut, pending } = useSignOut();
+  const t = useTranslations("profile");
   const button = (
     <Button
       variant="danger"
       onClick={signOut}
       loading={pending}
-      loadingText="Saindo"
+      loadingText={t("signingOut")}
       iconLeft={<LogOut aria-hidden strokeWidth={1.75} className="size-5" />}
     >
-      Sair da conta
+      {t("signOutTitle")}
     </Button>
   );
   return (
@@ -54,10 +57,10 @@ export function SignOutCard() {
       >
         <div>
           <h2 id="pf-sair" className="m-0 font-display font-semibold text-[20px] leading-[26px] text-ink">
-            Sair da conta
+            {t("signOutTitle")}
           </h2>
           <p className="m-0 mt-[2px] font-sans font-medium text-[13px] leading-[18px] text-ink-muted">
-            Seus decks e seu progresso ficam salvos.
+            {t("signOutSubtitle")}
           </p>
         </div>
         {button}

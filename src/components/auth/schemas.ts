@@ -1,51 +1,48 @@
 import { z } from "zod";
+import type { Messages } from "@/i18n/messages";
 
-export const loginSchema = z.object({
-  email: z.string().trim().min(1, "Confira o email.").email("Confira o email: falta algo, como o .com"),
-  password: z.string().min(1, "Digite sua senha."),
-  rememberMe: z.boolean(),
-});
+/** O t("validation") do next-intl: as mensagens dos formulários vêm no idioma da tela. */
+export type ValidationT = (key: keyof Messages["validation"], values?: Record<string, string | number>) => string;
 
-export type LoginValues = z.infer<typeof loginSchema>;
-
-export const registerSchema = z.object({
-  firstName: z.string().trim().min(1, "Digite seu nome.").max(80),
-  lastName: z.string().trim().min(1, "Digite seu sobrenome.").max(120),
-  email: z
-    .string()
-    .trim()
-    .min(1, "Confira o email.")
-    .email("Confira o email: falta algo, como o .com")
-    .max(254),
-  password: z
-    .string()
-    .min(8, "Use pelo menos 8 caracteres.")
-    .max(100, "Senha muito longa."),
-});
-
-export type RegisterValues = z.infer<typeof registerSchema>;
-
-export const forgotSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, "Confira o email.")
-    .email("Confira o email: falta algo, como o .com"),
-});
-
-export type ForgotValues = z.infer<typeof forgotSchema>;
-
-export const resetSchema = z
-  .object({
-    password: z
-      .string()
-      .min(8, "Use pelo menos 8 caracteres.")
-      .max(100, "Senha muito longa."),
-    confirm: z.string().min(1, "Repita a nova senha."),
-  })
-  .refine((v) => v.password === v.confirm, {
-    path: ["confirm"],
-    message: "As senhas não são iguais.",
+export function loginSchema(t: ValidationT) {
+  return z.object({
+    email: z.string().trim().min(1, t("emailRequired")).email(t("emailInvalid")),
+    password: z.string().min(1, t("passwordRequired")),
+    rememberMe: z.boolean(),
   });
+}
 
-export type ResetValues = z.infer<typeof resetSchema>;
+export type LoginValues = z.infer<ReturnType<typeof loginSchema>>;
+
+export function registerSchema(t: ValidationT) {
+  return z.object({
+    firstName: z.string().trim().min(1, t("firstNameRequired")).max(80),
+    lastName: z.string().trim().min(1, t("lastNameRequired")).max(120),
+    email: z.string().trim().min(1, t("emailRequired")).email(t("emailInvalid")).max(254),
+    password: z.string().min(8, t("passwordMin")).max(100, t("passwordMax")),
+  });
+}
+
+export type RegisterValues = z.infer<ReturnType<typeof registerSchema>>;
+
+export function forgotSchema(t: ValidationT) {
+  return z.object({
+    email: z.string().trim().min(1, t("emailRequired")).email(t("emailInvalid")),
+  });
+}
+
+export type ForgotValues = z.infer<ReturnType<typeof forgotSchema>>;
+
+export function resetSchema(t: ValidationT) {
+  return z
+    .object({
+      password: z.string().min(8, t("passwordMin")).max(100, t("passwordMax")),
+      confirm: z.string().min(1, t("confirmRequired")),
+    })
+    .refine((v) => v.password === v.confirm, {
+      path: ["confirm"],
+      message: t("passwordsDiffer"),
+    });
+}
+
+export type ResetValues = z.infer<ReturnType<typeof resetSchema>>;

@@ -671,6 +671,11 @@ export interface components {
             password: string;
         };
         /**
+         * @description SYSTEM segue o idioma do dispositivo.
+         * @enum {string}
+         */
+        LanguagePreference: "SYSTEM" | "PT_BR" | "ES_AR" | "EN";
+        /**
          * @description ADMIN e SUPER_ADMIN tem acesso vitalicio.
          * @enum {string}
          */
@@ -744,6 +749,11 @@ export interface components {
              * @enum {string}
              */
             theme: "SYSTEM" | "LIGHT" | "DARK";
+            /**
+             * @description SYSTEM segue o idioma do dispositivo.
+             * @example SYSTEM
+             */
+            language: components["schemas"]["LanguagePreference"];
             /** @example America/Sao_Paulo */
             timezone: string;
             /**
@@ -796,6 +806,11 @@ export interface components {
              * @enum {string}
              */
             theme?: "SYSTEM" | "LIGHT" | "DARK";
+            /**
+             * @description SYSTEM segue o idioma do dispositivo.
+             * @example ES_AR
+             */
+            language?: components["schemas"]["LanguagePreference"];
             /** @example America/Sao_Paulo */
             timezone?: string;
         };

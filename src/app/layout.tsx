@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ReactNode } from "react";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import "./globals.css";
@@ -17,18 +19,22 @@ const figtree = Figtree({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Sinapse",
-  description: "Flashcards por assinatura para estudantes.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("metadata");
+  return { title: "Sinapse", description: t("description") };
+}
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+// O idioma vem de src/i18n/request.ts: a escolha da conta ou, sem ela, o do dispositivo.
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="pt-BR" suppressHydrationWarning className={`${bricolage.variable} ${figtree.variable}`}>
+    <html lang={locale} suppressHydrationWarning className={`${bricolage.variable} ${figtree.variable}`}>
       <body className="min-h-dvh bg-bg text-ink antialiased">
-        <ThemeProvider>
-          <QueryProvider>{children}</QueryProvider>
-        </ThemeProvider>
+        <NextIntlClientProvider>
+          <ThemeProvider>
+            <QueryProvider>{children}</QueryProvider>
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

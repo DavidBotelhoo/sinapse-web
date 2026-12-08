@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   FieldRow,
   Form,
@@ -16,12 +17,16 @@ import { Button } from "@/components/ui/Button";
 import { api } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/base";
 import { registerSchema, type RegisterValues } from "./schemas";
+import { goAfterSignIn } from "./afterSignIn";
 
 export function RegisterForm({ focusOnMount }: { focusOnMount?: boolean }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const firstNameRef = useRef<HTMLInputElement>(null);
   const [topError, setTopError] = useState<string | null>(null);
+  const t = useTranslations();
+  const tv = useTranslations("validation");
+  const schema = useMemo(() => registerSchema(tv), [tv]);
 
   const {
     register,
@@ -29,7 +34,7 @@ export function RegisterForm({ focusOnMount }: { focusOnMount?: boolean }) {
     setError,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(schema),
     mode: "onBlur",
     defaultValues: { firstName: "", lastName: "", email: "", password: "" },
   });
@@ -46,17 +51,15 @@ export function RegisterForm({ focusOnMount }: { focusOnMount?: boolean }) {
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
       if (data) queryClient.setQueryData(["me"], data);
-      router.replace("/inicio");
+      goAfterSignIn(router, "/inicio", data?.language);
     },
     onError: (err) => {
       if (!isApiError(err)) {
-        setTopError("Não foi possível conectar. Tente de novo.");
+        setTopError(t("common.connectionError"));
         return;
       }
       if (err.code === "EMAIL_TAKEN" || err.status === 409) {
-        setError("email", {
-          message: "Esse email já tem conta. Entre ou recupere a senha.",
-        });
+        setError("email", { message: t("auth.emailTaken") });
         return;
       }
       if (Object.keys(err.fields).length > 0) {
@@ -95,9 +98,9 @@ export function RegisterForm({ focusOnMount }: { focusOnMount?: boolean }) {
       ) : null}
       <FieldRow>
         <TextField
-          label="Nome"
+          label={t("fields.firstName")}
           autoComplete="given-name"
-          placeholder="Ana"
+          placeholder={t("fields.firstNamePlaceholder")}
           error={errors.firstName?.message}
           {...firstNameProps}
           ref={(el) => {
@@ -106,37 +109,46 @@ export function RegisterForm({ focusOnMount }: { focusOnMount?: boolean }) {
           }}
         />
         <TextField
-          label="Sobrenome"
+          label={t("fields.lastName")}
           autoComplete="family-name"
-          placeholder="Souza"
+          placeholder={t("fields.lastNamePlaceholder")}
           error={errors.lastName?.message}
           {...register("lastName")}
         />
       </FieldRow>
       <TextField
-        label="Email"
+        label={t("fields.email")}
         type="email"
         autoComplete="email"
-        placeholder="voce@faculdade.edu.br"
+        placeholder={t("fields.emailPlaceholder")}
         leftIcon={<Mail strokeWidth={1.75} />}
         error={errors.email?.message}
         {...register("email")}
       />
       <PasswordField
-        label="Senha"
+        label={t("fields.password")}
         autoComplete="new-password"
-        placeholder="Crie uma senha"
-        hint="Mínimo de 8 caracteres."
+        placeholder={t("fields.newPasswordPlaceholder")}
+        hint={t("fields.passwordHint")}
         error={errors.password?.message}
         {...register("password")}
       />
-      <Button type="submit" variant="primary" block loading={isSubmitting || mutation.isPending} loadingText="Criando conta…">
-        Criar conta
+      <Button type="submit" variant="primary" block loading={isSubmitting || mutation.isPending} loadingText={t("auth.creatingAccount")}>
+        {t("auth.createAccount")}
       </Button>
       <p className="m-0 font-sans font-medium text-[12px] leading-4 text-ink-muted">
-        Ao criar a conta você aceita os{" "}
-        <a href="#termos" className="text-primary underline underline-offset-4">Termos de uso</a> e a{" "}
-        <a href="#privacidade" className="text-primary underline underline-offset-4">Política de Privacidade</a>.
+        {t.rich("auth.terms", {
+          terms: (chunks) => (
+            <a href="#termos" className="text-primary underline underline-offset-4">
+              {chunks}
+            </a>
+          ),
+          privacy: (chunks) => (
+            <a href="#privacidade" className="text-primary underline underline-offset-4">
+              {chunks}
+            </a>
+          ),
+        })}
       </p>
     </Form>
   );
