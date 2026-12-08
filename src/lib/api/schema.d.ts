@@ -899,9 +899,21 @@ export interface components {
             nextCursor: string | null;
             counts: components["schemas"]["DeckListCountsDto"];
         };
+        CreateDeckCardDto: {
+            question: string;
+            answer: string;
+        };
         CreateDeckDto: {
-            /** Format: uuid */
-            importId: string;
+            /**
+             * Format: uuid
+             * @deprecated
+             * @description Um arquivo so, com os cards dele. Use importIds e cards.
+             */
+            importId?: string;
+            /** @description Arquivos usados para montar os cards. Viram CONSUMED junto com o deck; o conteudo vem de cards. */
+            importIds?: string[];
+            /** @description Os cards do deck, na ordem. Sem cards, o deck sai dos pares dos arquivos como vieram. */
+            cards?: components["schemas"]["CreateDeckCardDto"][];
             /** @example Cardio — Insuficiencia cardiaca */
             name: string;
             /** @example 3 */

@@ -1,14 +1,14 @@
 import { useTranslations } from "next-intl";
 
 export type MissingStep =
-  | "import"
+  | "cards"
   | "import-reading"
   | "name"
   | "year"
   | "subjects";
 
 const MISSING_KEY = {
-  import: "missingImport",
+  cards: "missingCards",
   "import-reading": "missingReading",
   name: "missingName",
   year: "missingYear",

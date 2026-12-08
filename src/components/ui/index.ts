@@ -16,4 +16,5 @@ export * from "./SessionSummary";
 export * from "./PlanCard";
 export * from "./ReviewAgenda";
 export * from "./ButtonLink";
+export * from "./Pagination";
 export { buttonClasses } from "./buttonStyles";

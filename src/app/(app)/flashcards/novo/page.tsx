@@ -1,19 +1,29 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Layers, Lightbulb } from "lucide-react";
+import { ArrowLeft, FileUp, Lightbulb, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { FileDrop, type FileDropState } from "@/components/ui/FileDrop";
+import { FileDrop } from "@/components/ui/FileDrop";
 import { Tag } from "@/components/ui/Tag";
 import { ImportFileCard } from "@/components/decks/ImportFileCard";
-import { ImportPreviewList } from "@/components/decks/ImportPreviewList";
 import { ImportPromptNotice } from "@/components/decks/ImportPromptNotice";
 import { DeckForm, type DeckFormValues } from "@/components/decks/DeckForm";
 import { MissingLine, type MissingStep } from "@/components/decks/CreateDeckSteps";
+import {
+  ManualCardsEditor,
+  draftComplete,
+  draftHasText,
+  focusDraft,
+  markIncomplete,
+  newDraft,
+  pageOfDraft,
+  type CardDraft,
+} from "@/components/decks/ManualCardsEditor";
+import { useDeckFiles } from "@/components/decks/useDeckFiles";
 import { useCourseQuery } from "@/lib/api/courses";
-import { useCreateImport, useImportQuery } from "@/lib/api/imports";
 import { useCreateDeck } from "@/lib/api/decks";
 import { isApiError } from "@/lib/api/base";
 import { SubscriptionNotice } from "@/components/billing/SubscriptionNotice";
@@ -21,23 +31,45 @@ import { useAccessGate } from "@/components/billing/useAccessGate";
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/i18n/format";
 
-/** A prévia mostra as primeiras perguntas, como na tela 13. */
-const PREVIEW_LIMIT = 4;
+/**
+ * Cards por página na lista. Fechados (os do arquivo) cabem numa tela; abertos (os escritos à
+ * mão) ficam um pouco além, sem obrigar a rolar o arquivo inteiro.
+ */
+const CARDS_PER_PAGE = 10;
 
+/**
+ * Criar deck: os cards vêm de dois jeitos, misturados à vontade antes de salvar. Arquivos
+ * (PDF/Word, mais de um) viram cards no fim da lista quando a leitura termina; "Escrever card"
+ * abre um card em branco. Todos podem ser editados ou removidos. Só "Criar deck" grava.
+ */
 export default function CriarDeckPage() {
   const router = useRouter();
   const t = useTranslations("decks");
   const course = useCourseQuery();
   const f = useFormat();
-  const createImport = useCreateImport();
   const createDeck = useCreateDeck();
-  // Sem assinatura ativa, a página mostra só o aviso no lugar da área de importar.
+  // Sem assinatura ativa, a página mostra só o aviso no lugar da área de montar o deck.
   const gate = useAccessGate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [file, setFile] = useState<File | null>(null);
-  const [importId, setImportId] = useState<string | null>(null);
-  const importQuery = useImportQuery(importId);
-  const importDetail = importQuery.data;
+  const [drafts, setDrafts] = useState<CardDraft[]>([]);
+  const [page, setPage] = useState(1);
+  const [topError, setTopError] = useState<string | null>(null);
+
+  const deckFiles = useDeckFiles({
+    onReady: (file, detail) =>
+      setDrafts((ds) => [
+        ...ds,
+        ...detail.pairs.map((p) =>
+          newDraft({ question: p.question, answer: p.answer ?? "", fileKey: file.key, collapsed: true }),
+        ),
+      ]),
+    onError: (err) => {
+      if (gate.handle(err)) return;
+      setTopError(isApiError(err) ? err.message : t("uploadError"));
+    },
+  });
+  const files = deckFiles.files;
 
   const [values, setValues] = useState<DeckFormValues>({
     name: "",
@@ -46,51 +78,71 @@ export default function CriarDeckPage() {
     visibility: "PRIVATE",
   });
   const [nameTouched, setNameTouched] = useState(false);
-  const [topError, setTopError] = useState<string | null>(null);
 
-  const suggestedName = importDetail?.status === "READY" ? importDetail.suggestedName : "";
+  const suggestedName = files.find((file) => file.detail?.status === "READY")?.detail?.suggestedName ?? "";
   const effectiveName = nameTouched ? values.name : (values.name || suggestedName);
 
-  async function onPickFile(f: File) {
-    setFile(f);
+  function addFile(file: File) {
     setTopError(null);
-    try {
-      const created = await createImport.mutateAsync(f);
-      setImportId(created.id);
-    } catch (err) {
-      setFile(null);
-      if (gate.handle(err)) return;
-      setTopError(isApiError(err) ? err.message : t("uploadError"));
-    }
+    void deckFiles.add(file);
   }
 
-  function removeFile() {
-    setFile(null);
-    setImportId(null);
-    setValues((v) => ({ ...v, name: "" }));
-    setNameTouched(false);
+  /** Tirar o arquivo tira os cards dele (mesmo os já editados). */
+  function removeFile(key: string) {
+    deckFiles.remove(key);
+    setDrafts((ds) => ds.filter((d) => d.fileKey !== key));
+  }
+
+  function startWriting() {
+    const draft = newDraft();
+    flushSync(() => {
+      setDrafts([...drafts, draft]);
+      setPage(Math.ceil((drafts.length + 1) / CARDS_PER_PAGE));
+    });
+    focusDraft(draft.key);
   }
 
   const years = course.data ? Array.from({ length: course.data.years }, (_, i) => i + 1) : [];
   const subjects = course.data?.subjects ?? [];
 
+  const reading = files.some((file) => file.detail?.status !== "READY" && file.detail?.status !== "FAILED");
+  const readyCount = drafts.filter(draftComplete).length;
+  const missingAnswers = drafts.filter((d) => d.fileKey && d.question.trim() && !d.answer.trim()).length;
+  const started = files.length > 0 || drafts.length > 0;
+
   const missing = useMemo<MissingStep | null>(() => {
-    if (!importId) return "import";
-    if (!importDetail || importDetail.status === "PENDING" || importDetail.status === "PROCESSING") return "import-reading";
+    if (reading) return "import-reading";
+    if (!drafts.some(draftHasText)) return "cards";
     if (!effectiveName.trim()) return "name";
     if (values.year === null) return "year";
     if (values.subjectIds.length === 0) return "subjects";
     return null;
-  }, [importId, importDetail, effectiveName, values.year, values.subjectIds]);
-
-  const canSubmit = missing === null && importDetail?.status === "READY";
+  }, [reading, drafts, effectiveName, values.year, values.subjectIds]);
 
   async function submit() {
-    if (!canSubmit || !importId) return;
+    if (missing !== null) return;
+    // Card escrito pela metade: marca, abre e põe o foco nele em vez de criar sem ele.
+    const { marked, firstInvalid } = markIncomplete(drafts);
+    if (firstInvalid) {
+      flushSync(() => {
+        setDrafts(marked);
+        setPage(pageOfDraft(marked, firstInvalid.key, CARDS_PER_PAGE));
+      });
+      focusDraft(firstInvalid.key, firstInvalid.question.trim() ? "answer" : "question");
+      return;
+    }
+    const cards = drafts
+      .filter(draftComplete)
+      .map((d) => ({ question: d.question.trim(), answer: d.answer.trim() }));
+    if (cards.length === 0) return;
+
     setTopError(null);
     try {
       const deck = await createDeck.mutateAsync({
-        importId,
+        importIds: files.flatMap((file) =>
+          file.importId && file.detail?.status === "READY" ? [file.importId] : [],
+        ),
+        cards,
         name: effectiveName.trim(),
         year: values.year!,
         subjectIds: values.subjectIds,
@@ -102,9 +154,6 @@ export default function CriarDeckPage() {
       setTopError(isApiError(err) ? err.message : t("createError"));
     }
   }
-
-  const ready = importDetail?.status === "READY";
-  const dropState: FileDropState = { kind: "idle" };
 
   return (
     <div className="flex flex-col gap-6 md:gap-8">
@@ -133,40 +182,94 @@ export default function CriarDeckPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-[3fr_2fr] md:items-start">
           <div className="min-w-0 flex flex-col gap-6">
-            {!file ? (
+            {!started ? (
               <Section icon={<Lightbulb strokeWidth={1.75} />} title={t("promptSectionTitle")}>
                 <ImportPromptNotice />
               </Section>
             ) : null}
 
-            <Section step="1" title={t("fileStep")}>
-              {!file ? (
-                <FileDrop state={dropState} onFile={onPickFile} />
+            <Section
+              step="1"
+              title={t("cardsStep")}
+              right={
+                missingAnswers > 0 ? (
+                  <Tag tone="accent">{t("toReview", { count: missingAnswers })}</Tag>
+                ) : readyCount > 0 ? (
+                  <Tag tone="brand">{f.cards(readyCount)}</Tag>
+                ) : null
+              }
+            >
+              {!started ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <FileDrop state={{ kind: "idle" }} onFile={addFile} className="[&>label]:h-full" />
+                  <button
+                    type="button"
+                    onClick={startWriting}
+                    className={
+                      "grid content-center justify-items-center gap-2 px-6 py-8 rounded-lg border-[1.5px] border-dashed border-line-strong bg-surface text-center cursor-pointer " +
+                      "transition-[background-color,border-color] duration-(--dur-fast) ease-out hover:border-primary hover:bg-primary-soft"
+                    }
+                  >
+                    <span
+                      aria-hidden
+                      className="grid place-items-center size-[52px] mb-1 rounded-full bg-primary-soft text-on-primary-soft [&_svg]:size-6"
+                    >
+                      <PenLine strokeWidth={1.75} />
+                    </span>
+                    <span className="font-sans font-semibold text-[15px] leading-[22px] text-ink">{t("writeCards")}</span>
+                    <span className="font-sans font-medium text-[12px] leading-4 text-ink-muted">{t("writeCardsHint")}</span>
+                  </button>
+                </div>
               ) : (
-                <ImportFileCard file={file} importDetail={importDetail} onRemove={removeFile} />
+                <>
+                  {files.length > 0 ? (
+                    <div className="grid gap-2">
+                      {files.map((file) => (
+                        <ImportFileCard
+                          key={file.key}
+                          file={file.file}
+                          importDetail={file.detail}
+                          onRemove={() => removeFile(file.key)}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                  <ManualCardsEditor
+                    drafts={drafts}
+                    onChange={setDrafts}
+                    disabled={createDeck.isPending}
+                    scrollable={false}
+                    allowEmpty
+                    pagination={{ page, pageSize: CARDS_PER_PAGE, onPageChange: setPage }}
+                    addLabel={t("writeCard")}
+                    actions={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        iconLeft={<FileUp strokeWidth={1.75} className="size-[18px]" />}
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={createDeck.isPending}
+                      >
+                        {t("addModeFile")}
+                      </Button>
+                    }
+                  />
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.docx"
+                    tabIndex={-1}
+                    aria-hidden
+                    className="sr-only"
+                    onChange={(e) => {
+                      const picked = e.target.files?.[0];
+                      e.target.value = "";
+                      if (picked) addFile(picked);
+                    }}
+                  />
+                </>
               )}
             </Section>
-
-            {ready && importDetail && importDetail.pairs.length > 0 ? (
-              <Section
-                icon={<Layers strokeWidth={1.75} />}
-                title={t("previewTitle")}
-                right={
-                  (importDetail.pairsMissingAnswer ?? 0) > 0 ? (
-                    <Tag tone="accent">{t("toReview", { count: importDetail.pairsMissingAnswer ?? 0 })}</Tag>
-                  ) : (
-                    <Tag tone="brand">{f.cards(importDetail.pairsFound ?? 0)}</Tag>
-                  )
-                }
-              >
-                <ImportPreviewList pairs={importDetail.pairs} limit={PREVIEW_LIMIT} />
-                <p className="m-0 font-sans font-medium text-[13px] leading-[18px] text-ink-muted">
-                  {importDetail.pairs.length > PREVIEW_LIMIT
-                    ? t("previewShowing", { shown: PREVIEW_LIMIT, total: importDetail.pairsFound ?? importDetail.pairs.length })
-                    : t("previewAll")}
-                </p>
-              </Section>
-            ) : null}
           </div>
 
           <aside className="min-w-0 md:sticky md:top-6">
@@ -192,7 +295,7 @@ export default function CriarDeckPage() {
                   size="lg"
                   block
                   onClick={submit}
-                  disabled={!canSubmit || createDeck.isPending}
+                  disabled={missing !== null || createDeck.isPending}
                   loading={createDeck.isPending}
                   loadingText={t("creating")}
                 >

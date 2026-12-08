@@ -71,7 +71,10 @@ export function useDeckQuery(id: string | null) {
 }
 
 type CreateDeckInput = {
-  importId: string;
+  /** Arquivos usados para montar os cards (a API marca como usados e apaga do storage). */
+  importIds: ReadonlyArray<string>;
+  /** Os cards do deck, na ordem da tela: escritos à mão e vindos dos arquivos, já editados. */
+  cards: ReadonlyArray<{ question: string; answer: string }>;
   name: string;
   year: number;
   subjectIds: ReadonlyArray<string>;
@@ -84,7 +87,8 @@ export function useCreateDeck() {
     mutationFn: async (input: CreateDeckInput) => {
       const { data } = await api.POST("/v1/decks", {
         body: {
-          importId: input.importId,
+          importIds: [...input.importIds],
+          cards: input.cards.map((c) => ({ question: c.question, answer: c.answer })),
           name: input.name,
           year: input.year,
           subjectIds: [...input.subjectIds],
