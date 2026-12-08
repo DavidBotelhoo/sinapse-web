@@ -9,6 +9,7 @@ const CIRC = 326.7;
 export type SessionCounts = {
   again: number;
   hard: number;
+  good: number;
   easy: number;
 };
 
@@ -46,7 +47,7 @@ export function SessionSummary({
   const f = useFormat();
   const pct = Math.max(0, Math.min(100, Math.round(hitRate)));
   const dasharray = `${((pct / 100) * CIRC).toFixed(1)} ${CIRC}`;
-  const total = counts.again + counts.hard + counts.easy;
+  const total = counts.again + counts.hard + counts.good + counts.easy;
 
   return (
     <section
@@ -98,13 +99,17 @@ export function SessionSummary({
             {counts.hard > 0 ? (
               <span style={{ flex: `${counts.hard} 1 0` }} className="rounded-[4px] bg-hard" />
             ) : null}
+            {counts.good > 0 ? (
+              <span style={{ flex: `${counts.good} 1 0` }} className="rounded-[4px] bg-good" />
+            ) : null}
             {counts.easy > 0 ? (
               <span style={{ flex: `${counts.easy} 1 0` }} className="rounded-[4px] bg-easy" />
             ) : null}
           </div>
-          <ul className="grid grid-cols-3 gap-2 m-0 p-0 list-none">
+          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2 m-0 p-0 list-none">
             <LegendItem dotClass="bg-again" label={t("again")} value={counts.again} />
             <LegendItem dotClass="bg-hard" label={t("hard")} value={counts.hard} />
+            <LegendItem dotClass="bg-good" label={t("good")} value={counts.good} />
             <LegendItem dotClass="bg-easy" label={t("easy")} value={counts.easy} />
           </ul>
         </div>

@@ -579,7 +579,7 @@ function FlashcardSection() {
         ) : (
           <RatingButtons
             onRate={() => setFlipped(false)}
-            intervals={{ again: "1 min", hard: "10 min", easy: "4 dias" }}
+            intervals={{ again: "1 min", hard: "6 min", good: "10 min", easy: "8 dias" }}
             keyboardEnabled={false}
           />
         )}
@@ -590,11 +590,11 @@ function FlashcardSection() {
 
 function RatingButtonsSection() {
   return (
-    <Section id="rating" title="RatingButtons" subtitle="Errei · Difícil · Fácil (teclas 1, 2, 3 quando ligadas).">
+    <Section id="rating" title="RatingButtons" subtitle="Errei · Difícil · Acertei · Fácil (teclas 1, 2, 3, 4 quando ligadas).">
       <div className="max-w-[640px]">
         <RatingButtons
           onRate={() => undefined}
-          intervals={{ again: "1 min", hard: "10 min", easy: "4 dias" }}
+          intervals={{ again: "1 min", hard: "6 min", good: "10 min", easy: "8 dias" }}
           keyboardEnabled={false}
         />
       </div>
@@ -607,7 +607,7 @@ function SessionSummarySection() {
     <Section id="summary" title="SessionSummary" subtitle="Anel de taxa de acerto, divisão e fatos.">
       <SessionSummary
         hitRate={78}
-        counts={{ again: 3, hard: 5, easy: 12 }}
+        counts={{ again: 3, hard: 5, good: 9, easy: 3 }}
         subtitle="20 cards em 14 minutos."
         totalTime="14 min"
         avgPerCard="42s"

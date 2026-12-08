@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { Check, Minus, X } from "lucide-react";
+import { Check, CheckCheck, Minus, X } from "lucide-react";
 import { Kbd } from "./Button";
 import { cn } from "@/lib/cn";
 import { useTranslations } from "next-intl";
 
-export type Rating = "again" | "hard" | "easy";
+export type Rating = "again" | "hard" | "good" | "easy";
 
 export type RatingButtonsProps = {
   onRate: (r: Rating) => void;
@@ -18,17 +18,18 @@ export type RatingButtonsProps = {
 
 const ratings: ReadonlyArray<{
   value: Rating;
-  label: "again" | "hard" | "easy";
+  label: Rating;
   icon: typeof X;
-  key: "1" | "2" | "3";
+  key: "1" | "2" | "3" | "4";
   classes: string;
 }> = [
   { value: "again", label: "again", icon: X, key: "1", classes: "bg-again-soft text-on-again-soft" },
   { value: "hard", label: "hard", icon: Minus, key: "2", classes: "bg-hard-soft text-on-hard-soft" },
-  { value: "easy", label: "easy", icon: Check, key: "3", classes: "bg-easy-soft text-on-easy-soft" },
+  { value: "good", label: "good", icon: Check, key: "3", classes: "bg-good-soft text-on-good-soft" },
+  { value: "easy", label: "easy", icon: CheckCheck, key: "4", classes: "bg-easy-soft text-on-easy-soft" },
 ];
 
-const byKey: Record<string, Rating> = { "1": "again", "2": "hard", "3": "easy" };
+const byKey: Record<string, Rating> = { "1": "again", "2": "hard", "3": "good", "4": "easy" };
 
 export function RatingButtons({
   onRate,
@@ -62,7 +63,7 @@ export function RatingButtons({
     <div
       role="group"
       aria-label={t("howDidYouDo")}
-      className={cn("grid grid-cols-3 gap-3", className)}
+      className={cn("grid grid-cols-4 gap-2 md:gap-3", className)}
     >
       {ratings.map((r) => {
         const Icon = r.icon;
@@ -74,7 +75,7 @@ export function RatingButtons({
             onClick={() => onRate(r.value)}
             aria-keyshortcuts={r.key}
             className={cn(
-              "flex flex-col items-center justify-center gap-[2px] min-h-16 md:min-h-14 px-3 rounded-lg",
+              "flex flex-col items-center justify-center gap-[2px] min-h-16 md:min-h-14 px-1 md:px-3 rounded-lg",
               "border-[1.5px] border-transparent font-sans font-bold text-[15px] leading-5 cursor-pointer",
               "transition-[border-color,transform] duration-(--dur-fast) ease-[var(--ease-spring)]",
               "hover:border-current active:scale-[0.96] disabled:cursor-default",

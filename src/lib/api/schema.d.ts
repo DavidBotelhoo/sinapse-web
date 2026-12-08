@@ -1149,10 +1149,10 @@ export interface components {
             /** Format: uuid */
             cardId: string;
             /**
-             * @description Errei = AGAIN, Dificil = HARD, Facil = GOOD.
+             * @description Errei = AGAIN, Dificil = HARD, Acertei = GOOD, Facil = EASY.
              * @enum {string}
              */
-            rating: "AGAIN" | "HARD" | "GOOD";
+            rating: "AGAIN" | "HARD" | "GOOD" | "EASY";
             /**
              * @description Tempo entre mostrar a pergunta e avaliar. Acima de 5 min conta como 5 min.
              * @example 12000
@@ -1162,7 +1162,7 @@ export interface components {
         ReviewResultDto: {
             cardId: string;
             /** @enum {string} */
-            rating: "AGAIN" | "HARD" | "GOOD";
+            rating: "AGAIN" | "HARD" | "GOOD" | "EASY";
             /**
              * @description Nova situacao do card.
              * @enum {string}
@@ -1195,10 +1195,15 @@ export interface components {
              */
             hard: number;
             /**
-             * @description Facil.
-             * @example 10
+             * @description Acertei.
+             * @example 8
              */
             good: number;
+            /**
+             * @description Facil.
+             * @example 2
+             */
+            easy: number;
         };
         SessionStreakDto: {
             /** @example 13 */

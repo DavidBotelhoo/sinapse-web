@@ -4,6 +4,7 @@ import {
   Bookmark,
   CalendarDays,
   Check,
+  CheckCheck,
   CloudUpload,
   Flame,
   Layers,
@@ -157,20 +158,21 @@ function HeroArt() {
         aria-hidden
         className={cn(
           "md:absolute md:left-12 md:top-[404px] md:w-[420px]",
-          "grid grid-cols-3 gap-3",
+          "grid grid-cols-4 gap-2",
         )}
       >
         {(
           [
             { label: "again", Icon: X, tone: "bg-again-soft text-on-again-soft" },
             { label: "hard", Icon: Minus, tone: "bg-hard-soft text-on-hard-soft" },
-            { label: "easy", Icon: Check, tone: "bg-easy-soft text-on-easy-soft" },
+            { label: "good", Icon: Check, tone: "bg-good-soft text-on-good-soft" },
+            { label: "easy", Icon: CheckCheck, tone: "bg-easy-soft text-on-easy-soft" },
           ] as const
         ).map(({ label, Icon, tone }) => (
           <span
             key={label}
             className={cn(
-              "flex flex-col md:flex-row items-center justify-center gap-[2px] md:gap-2 min-h-[60px] md:min-h-14 px-3",
+              "flex flex-col items-center justify-center gap-[2px] min-h-[60px] md:min-h-14 px-1",
               "rounded-lg border-[1.5px] border-transparent font-sans font-bold text-[15px] leading-5 [&_svg]:size-5",
               tone,
             )}

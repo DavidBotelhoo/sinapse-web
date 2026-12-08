@@ -33,7 +33,7 @@ import { SubscriptionNotice } from "@/components/billing/SubscriptionNotice";
 import { isSubscriptionRequired, useAccessGate } from "@/components/billing/useAccessGate";
 import { useNow } from "./useNow";
 
-const RATING: Record<Rating, ReviewRating> = { again: "AGAIN", hard: "HARD", easy: "GOOD" };
+const RATING: Record<Rating, ReviewRating> = { again: "AGAIN", hard: "HARD", good: "GOOD", easy: "EASY" };
 const INTERACTIVE = "button, a, input, textarea, select, [role='button'], [contenteditable='true']";
 
 // "blocked": a assinatura venceu no meio da sessão (a API recusou a avaliação).
@@ -370,7 +370,7 @@ export function StudySession({ session }: { session: Session }) {
             <SessionSummary
               mobileFullScreen
               hitRate={summary.accuracyPct ?? 0}
-              counts={{ again: summary.counts.again, hard: summary.counts.hard, easy: summary.counts.good }}
+              counts={summary.counts}
               subtitle={summarySubtitle(summary, t, f)}
               totalTime={durationLabel(summary.totalDurationMs)}
               avgPerCard={summary.avgDurationMs === null ? "–" : durationLabel(summary.avgDurationMs)}
@@ -423,7 +423,7 @@ export function StudySession({ session }: { session: Session }) {
 
 function summarySubtitle(s: Summary, t: StudyT, f: Format) {
   if (s.reviewed === 0) return t("summaryNone");
-  const right = s.counts.hard + s.counts.good;
+  const right = s.counts.hard + s.counts.good + s.counts.easy;
   if ((s.accuracyPct ?? 0) >= 90) return t("summaryGreat", { right: f.num(right), reviewed: f.num(s.reviewed) });
   const minutes = Math.max(1, Math.round(s.totalDurationMs / 60_000));
   const subjects = s.subjects.length > 0 ? t("summarySubjects", { list: subjectsLabel(s.subjects, t, f) }) : "";

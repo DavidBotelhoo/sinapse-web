@@ -21,7 +21,7 @@ Vocabulário fixo:
 | Streak (no card); "dias seguidos" no texto | ofensiva, combo |
 | Comunidade, deck público, salvar | marketplace, clonar, baixar |
 | matéria, ano do curso ("2º ano") | disciplina, período, semestre |
-| Errei · Difícil · Fácil | Again · Hard · Easy, "Não sei" |
+| Errei · Difícil · Acertei · Fácil | Again · Hard · Good · Easy, "Não sei", "Bom" |
 
 Na Comunidade, o dono do deck aparece só pelo **primeiro nome** ("por Marina").
 
@@ -36,7 +36,7 @@ Os nomes de token são semânticos; o tema (`data-theme="light"` ou `"dark"` no 
 | Texto | `ink`, `ink-muted`, `ink-faint` | verde quase preto | gelo |
 | Marca | `primary`, `primary-hover`, `on-primary`, `primary-soft`, `on-primary-soft` | petróleo | lima |
 | Energia | `accent`, `on-accent`, `accent-soft`, `on-accent-soft`, `accent-ink` | coral | coral claro |
-| Avaliação | `again*`, `hard*`, `easy*` (cada um com `-soft` e `on-…-soft`) | tijolo, mostarda, petróleo claro | salmão, amarelo, lima |
+| Avaliação | `again*`, `hard*`, `good*`, `easy*` (cada um com `-soft` e `on-…-soft`) | tijolo, mostarda, petróleo claro, azul | salmão, amarelo, lima, azul claro |
 | Status | `success`, `danger`, `warning` e seus `-soft` | verde, vermelho, âmbar escuros | os mesmos, claros |
 | Foco e véu | `focus`, `scrim` | petróleo; véu esverdeado | lima; véu preto |
 
@@ -44,10 +44,10 @@ Regras:
 
 - **Um** botão `primary` por tela. Ele é a ação para a qual a tela existe.
 - `accent` é de conquista e de atraso: streak, selo "Seu plano", "Assinar o Pro" e o que já devia ter sido revisado ("5 atrasados", "Atrasado", "Para rever"). Não use para ações comuns nem para erro.
-- `again`, `hard`, `easy` só existem no estudo e no resumo da sessão.
+- `again`, `hard`, `good`, `easy` só existem no estudo e no resumo da sessão.
 - Texto sobre um preenchimento usa o `on-…` do par. Nunca branco fixo: no escuro o `primary` é lima e pede tinta escura (`on-primary`).
 - Todo texto tem pelo menos 4.5:1 sobre os fundos citados na nota do token, nos dois temas; bordas de controles, ícones com significado e anel de foco, 3:1. O coral do tema claro é só preenchimento (2.8:1 sobre branco): para ícone ou texto coral, `accent-ink`.
-- A cor nunca é a única pista: Errei/Difícil/Fácil têm palavra e ícone; chips ligados mostram um check.
+- A cor nunca é a única pista: Errei/Difícil/Acertei/Fácil têm palavra e ícone; chips ligados mostram um check.
 
 ## Tipografia
 
@@ -125,7 +125,7 @@ Com `prefers-reduced-motion`, as durações vão a ~0 e o flashcard troca por fa
 | --- | --- |
 | Início · Estudar · Flashcards · Comunidade · Perfil | `house` · `play` · `layers` · `users` · `user` |
 | Streak · Cards estudados · Horas · Taxa de acerto | `flame` · `list-checks` · `clock` · `target` |
-| Errei · Difícil · Fácil | `x` · `minus` · `check` |
+| Errei · Difícil · Acertei · Fácil | `x` · `minus` · `check` · `check-check` |
 | Favoritar · Salvar / salvo | `star` · `bookmark` / `bookmark-check` |
 | Público · Privado | `globe` · `lock` |
 | Importar · Filtros · Buscar | `cloud-upload` · `sliders-horizontal` · `search` |

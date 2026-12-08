@@ -95,7 +95,7 @@ Setup do tema:
 - O tema muda por `data-theme` no `<html>`; os tokens trocam sozinhos. Use `dark:` só em último caso.
 - Texto sobre preenchimento colorido usa o `on-…` do par (`bg-primary text-on-primary`). Nunca `text-white`: no escuro o primary é lima e pede texto escuro.
 - **Um** botão primário por tela.
-- `accent` (coral) só para streak, conquistas, assinatura e cards atrasados. As cores `again`, `hard` e `easy` só existem na sessão de estudo e no resumo dela.
+- `accent` (coral) só para streak, conquistas, assinatura e cards atrasados. As cores `again`, `hard`, `good` e `easy` só existem na sessão de estudo e no resumo dela.
 - Foco visível em tudo que é clicável (já está no CSS base); campos usam `focus-within:border-primary` com halo `ring-3 ring-primary-soft`.
 - Movimento reduzido: o 3D do flashcard e do login vira fade com `motion-reduce:`.
 - Alvos de toque de no mínimo 44px (`h-control`).
@@ -104,7 +104,7 @@ Setup do tema:
 ### Componentes críticos
 
 - **AuthPanel** (`/entrar` e `/criar-conta`): no desktop, login à direita e cadastro à esquerda, com o painel `bg-primary` deslizando em `--dur-auth`. No celular, um card que gira em Y (as duas faces com `backface-hidden`). O modo segue a largura do próprio componente (`@container`, ponto de troca em 720px). O formulário escondido recebe `inert`. Veja `components/AuthPanel/README.md`.
-- **Flashcard + RatingButtons:** virar com clique, Espaço ou Enter; avaliar com 1, 2, 3; avaliar já avança. Veja os READMEs.
+- **Flashcard + RatingButtons:** virar com clique, Espaço ou Enter; avaliar com 1, 2, 3, 4; avaliar já avança. Veja os READMEs.
 - **BottomNav:** o play (`size-play`) sobe 26px acima da barra, com anel na cor `bg` e `shadow-play`.
 
 ## Telas
