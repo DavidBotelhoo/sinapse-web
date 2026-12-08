@@ -57,3 +57,38 @@ export function useImportQuery(id: string | null) {
     },
   });
 }
+
+function sleep(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+}
+
+/**
+ * Acompanha a leitura de um arquivo até ficar pronta (READY) ou falhar (FAILED), chamando
+ * `onUpdate` a cada consulta (a barra de progresso). Para a tela que soma vários arquivos: lá
+ * cada um vira cards quando termina, então a espera fica no evento e não num efeito.
+ * Cancelar o `signal` (arquivo removido, tela fechada) interrompe com o motivo do abort.
+ */
+export async function waitForImport(
+  id: string,
+  signal: AbortSignal,
+  onUpdate: (detail: ImportDetail) => void,
+): Promise<ImportDetail> {
+  for (;;) {
+    const { data } = await api.GET("/v1/imports/{id}", { params: { path: { id } }, signal });
+    signal.throwIfAborted();
+    if (!data) throw new Error("import vazio");
+    onUpdate(data);
+    if (data.status === "READY" || data.status === "FAILED") return data;
+    await sleep(1_000, signal);
+  }
+}
