@@ -8,6 +8,8 @@ import { Chip, Chips } from "@/components/ui/Chip";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import type { Visibility } from "@/lib/api/decks";
 import type { Subject } from "@/lib/api/courses";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 /** Quantas matérias aparecem antes de "Mostrar mais". */
 const SUBJECTS_COLLAPSED = 10;
@@ -37,8 +39,10 @@ export function DeckForm({
   onChange,
   showVisibility = true,
   nameError,
-  nameHint = "Aparece na sua lista e, se for público, na Comunidade.",
+  nameHint,
 }: DeckFormProps) {
+  const t = useTranslations("decks");
+  const f = useFormat();
   const [query, setQuery] = useState("");
   const [showAllSubjects, setShowAllSubjects] = useState(false);
 
@@ -73,18 +77,18 @@ export function DeckForm({
   return (
     <div className="grid gap-5">
       <TextField
-        label="Nome do deck"
-        placeholder="Ex.: Farmacologia do SNA, P1"
+        label={t("nameLabel")}
+        placeholder={t("namePlaceholder")}
         value={value.name}
         onChange={(e) => patch({ name: e.target.value })}
-        hint={nameHint}
+        hint={nameHint ?? t("nameHint")}
         error={nameError}
         maxLength={120}
       />
 
       <div className="grid gap-2">
-        <p className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink">Ano do curso</p>
-        <Chips group="radio" label="Ano do curso">
+        <p className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink">{t("courseYear")}</p>
+        <Chips group="radio" label={t("courseYear")}>
           {years.map((y) => (
             <Chip
               key={y}
@@ -92,7 +96,7 @@ export function DeckForm({
               selected={value.year === y}
               onClick={() => patch({ year: y })}
             >
-              {y}º ano
+              {f.year(y)}
             </Chip>
           ))}
         </Chips>
@@ -100,7 +104,7 @@ export function DeckForm({
 
       <div className="grid gap-2">
         <p className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink">
-          Matérias <span className="font-medium text-ink-muted">· escolha uma ou mais</span>
+          {t("subjects")} <span className="font-medium text-ink-muted">{t("subjectsHint")}</span>
         </p>
         <label className="flex items-center gap-2 h-control-sm px-3 rounded-sm border border-line-strong bg-surface focus-within:border-primary focus-within:shadow-[0_0_0_3px_var(--color-primary-soft)]">
           <Search aria-hidden strokeWidth={1.75} className="size-4 text-ink-faint" />
@@ -108,14 +112,14 @@ export function DeckForm({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar outra matéria"
-            aria-label="Buscar matéria"
+            placeholder={t("searchOtherSubject")}
+            aria-label={t("searchSubject")}
             className="flex-1 min-w-0 bg-transparent outline-0 border-0 font-sans text-[14px] leading-5 text-ink placeholder:text-ink-faint"
           />
         </label>
-        <Chips group="checkbox" label="Matérias">
+        <Chips group="checkbox" label={t("subjects")}>
           {filtered.length === 0 ? (
-            <span className="font-sans text-[13px] text-ink-muted">Nenhuma matéria encontrada</span>
+            <span className="font-sans text-[13px] text-ink-muted">{t("noSubjects")}</span>
           ) : (
             visible.map((s) => (
               <Chip key={s.id} selected={selected.has(s.id)} onClick={() => toggleSubject(s.id)}>
@@ -133,18 +137,18 @@ export function DeckForm({
             onClick={() => setShowAllSubjects((v) => !v)}
             iconRight={showAllSubjects ? <ChevronUp strokeWidth={1.75} /> : <ChevronDown strokeWidth={1.75} />}
           >
-            {showAllSubjects ? "Mostrar menos" : `Mostrar mais (${hiddenCount})`}
+            {showAllSubjects ? t("showLess") : t("showMore", { count: hiddenCount })}
           </Button>
         ) : null}
       </div>
 
       {showVisibility ? (
         <div className="grid gap-2">
-          <p className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink">Visibilidade</p>
+          <p className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink">{t("visibility")}</p>
           <SegmentedTabs
             as="radio"
             variant="block"
-            ariaLabel="Visibilidade"
+            ariaLabel={t("visibility")}
             value={value.visibility}
             onChange={(v) => patch({ visibility: v })}
             items={[
@@ -152,7 +156,7 @@ export function DeckForm({
                 value: "PRIVATE",
                 label: (
                   <span className="inline-flex items-center gap-2">
-                    <Lock aria-hidden strokeWidth={1.75} /> Privado
+                    <Lock aria-hidden strokeWidth={1.75} /> {t("private")}
                   </span>
                 ),
               },
@@ -160,7 +164,7 @@ export function DeckForm({
                 value: "PUBLIC",
                 label: (
                   <span className="inline-flex items-center gap-2">
-                    <Globe aria-hidden strokeWidth={1.75} /> Público
+                    <Globe aria-hidden strokeWidth={1.75} /> {t("public")}
                   </span>
                 ),
               },
@@ -168,8 +172,8 @@ export function DeckForm({
           />
           <p className="m-0 font-sans font-medium text-[12px] leading-4 text-ink-muted">
             {value.visibility === "PRIVATE"
-              ? "Só você vê este deck. Dá para publicar depois."
-              : "Decks públicos aparecem na Comunidade com seu primeiro nome."}
+              ? t("privateHint")
+              : t("publicHint")}
           </p>
         </div>
       ) : null}

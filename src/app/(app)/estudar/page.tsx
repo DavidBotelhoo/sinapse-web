@@ -1,10 +1,12 @@
 import { getStudyOverview } from "@/lib/api/studyServer";
 import { StudyPicker } from "@/components/study/StudyPicker";
 import { StudyEmpty } from "@/components/study/StudyEmpty";
+import { getTranslations } from "next-intl/server";
 
-export const metadata = {
-  title: "Estudar · Sinapse",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("study");
+  return { title: t("metaTitle") };
+}
 
 export default async function EstudarPage() {
   const overview = await getStudyOverview();

@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Sparkles } from "lucide-react";
 import { Tag } from "./Tag";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 /** Acima disso o texto vira Figtree `body-lg` para não virar um muro (README do Flashcard). */
 export const LONG_TEXT_CHARS = 110;
@@ -81,6 +82,7 @@ export function Flashcard({
   faceMaxClassName = "max-h-[70dvh]",
 }: FlashcardProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const t = useTranslations("ui");
 
   useEffect(() => {
     if (autoFocus) ref.current?.focus({ preventScroll: true });
@@ -107,7 +109,7 @@ export function Flashcard({
       ref={ref}
       role="button"
       tabIndex={0}
-      aria-label={flipped ? "Resposta do flashcard" : "Flashcard. Toque para ver a resposta."}
+      aria-label={flipped ? t("flashcardBack") : t("flashcardFront")}
       aria-pressed={flipped}
       onClick={onFlip}
       onKeyDown={onKeyDown}
@@ -125,17 +127,17 @@ export function Flashcard({
         <Face side="front" flipped={flipped} className={faceMaxClassName}>
           <div className="flex items-center justify-between gap-2 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
             <span>{meta}</span>
-            <Tag>Pergunta</Tag>
+            <Tag>{t("question")}</Tag>
           </div>
           <ScrollArea>
             <CardText className={cn(textBase, isLong(question) ? textLong : textShort)}>{question}</CardText>
           </ScrollArea>
           <p className="m-0 text-center font-sans font-medium text-[12px] leading-4 text-ink-muted">
             <span className="[@media(hover:none)]:hidden">
-              Pense na resposta. Depois clique no card ou aperte Espaço.
+              {t("thinkClick")}
             </span>
             <span className="hidden [@media(hover:none)]:inline">
-              Pense na resposta. Depois toque no card.
+              {t("thinkTap")}
             </span>
           </p>
         </Face>
@@ -143,7 +145,7 @@ export function Flashcard({
           <div className="flex items-center justify-between gap-2 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
             <span className="inline-flex items-center gap-[6px] text-primary [&_svg]:size-4">
               <Sparkles aria-hidden strokeWidth={1.75} />
-              Resposta
+              {t("answer")}
             </span>
             {meta ? <span>{meta}</span> : null}
           </div>
@@ -204,6 +206,7 @@ export type SessionBarProps = {
 };
 
 export function SessionBar({ position, progress, timeLabel, onExit, className }: SessionBarProps) {
+  const t = useTranslations("ui");
   return (
     <div
       className={cn(
@@ -217,7 +220,7 @@ export function SessionBar({ position, progress, timeLabel, onExit, className }:
           onClick={onExit}
           className="inline-flex items-center gap-1 h-control-sm px-3 rounded-sm bg-transparent text-ink-muted hover:text-ink hover:bg-surface-2 cursor-pointer"
         >
-          Sair
+          {t("exit")}
         </button>
       ) : null}
       <span className="tabular-nums">{position}</span>

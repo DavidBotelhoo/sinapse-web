@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { useTranslations } from "next-intl";
 
 export type CardEditInlineProps = {
   initialQuestion: string;
@@ -34,6 +35,9 @@ export function CardEditInline({
   const [answer, setAnswer] = useState(initialAnswer);
   const questionRef = useRef<HTMLTextAreaElement>(null);
   const id = useId();
+  const t = useTranslations("decks");
+  const tUi = useTranslations("ui");
+  const tCommon = useTranslations("common");
   const dirty = question.trim() !== initialQuestion || answer.trim() !== initialAnswer;
 
   useEffect(() => {
@@ -51,7 +55,7 @@ export function CardEditInline({
   return (
     <div
       role="group"
-      aria-label="Editar card"
+      aria-label={t("editCard")}
       onKeyDown={(e) => {
         if (e.key === "Escape" && !saving) {
           e.preventDefault();
@@ -63,7 +67,7 @@ export function CardEditInline({
     >
       <div className="grid gap-[6px]">
         <label htmlFor={`${id}-q`} className="font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-          Pergunta
+          {tUi("question")}
         </label>
         <textarea
           id={`${id}-q`}
@@ -76,7 +80,7 @@ export function CardEditInline({
       </div>
       <div className="grid gap-[6px]">
         <label htmlFor={`${id}-a`} className="font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-          Resposta
+          {tUi("answer")}
         </label>
         <textarea
           id={`${id}-a`}
@@ -94,10 +98,10 @@ export function CardEditInline({
           iconLeft={<Trash2 strokeWidth={1.75} className="size-[18px]" />}
           className="mr-auto"
         >
-          Excluir card
+          {t("deleteCard")}
         </Button>
         <Button variant="ghost" size="sm" onClick={onCancel} disabled={saving}>
-          Cancelar
+          {tCommon("cancel")}
         </Button>
         <Button
           variant="primary"
@@ -105,9 +109,9 @@ export function CardEditInline({
           onClick={submit}
           disabled={!dirty || !question.trim() || saving}
           loading={saving}
-          loadingText="Salvando…"
+          loadingText={tCommon("saving")}
         >
-          Salvar
+          {tCommon("save")}
         </Button>
       </div>
     </div>

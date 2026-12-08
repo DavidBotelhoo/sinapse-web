@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCommunityDeck } from "@/lib/api/communityServer";
 import { CommunityDeckPreview } from "@/components/community/CommunityDeckPreview";
+import { getTranslations } from "next-intl/server";
 
 type Props = {
   params: Promise<{ deckId: string }>;
@@ -16,10 +17,11 @@ export default async function ComunidadeDeckPage({ params }: Props) {
 
 export async function generateMetadata({ params }: Props) {
   const { deckId } = await params;
+  const t = await getTranslations("community");
   try {
     const deck = await getCommunityDeck(deckId);
-    return { title: `${deck.name} · Comunidade · Sinapse` };
+    return { title: t("metaDeckTitle", { name: deck.name }) };
   } catch {
-    return { title: "Comunidade · Sinapse" };
+    return { title: t("metaTitle") };
   }
 }

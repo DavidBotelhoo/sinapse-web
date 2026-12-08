@@ -1,31 +1,3 @@
-const listFmt = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
-
-export function plural(n: number, one: string, many: string) {
-  return n === 1 ? one : many;
-}
-
-/** 1.284 */
-export function num(n: number) {
-  return n.toLocaleString("pt-BR");
-}
-
-/** "84 cards", "1 card" */
-export function cardsLabel(n: number) {
-  return `${num(n)} ${plural(n, "card", "cards")}`;
-}
-
-/** [2] → "2º ano"; [1, 2] → "1º e 2º ano" */
-export function yearsLabel(years: ReadonlyArray<number>) {
-  const sorted = [...new Set(years)].sort((a, b) => a - b);
-  if (sorted.length === 0) return "";
-  return `${listFmt.format(sorted.map((y) => `${y}º`))} ano`;
-}
-
-/** ["Farmacologia", "Fisiologia"] → "Farmacologia e Fisiologia" */
-export function joinList(items: ReadonlyArray<string>) {
-  return listFmt.format(items);
-}
-
 /** Tempo de estudo para "Sua sessão": "~13 min". */
 export function approxMinutes(cards: number, secondsPerCard: number) {
   if (cards <= 0) return "–";

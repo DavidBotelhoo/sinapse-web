@@ -17,12 +17,12 @@ import {
   type CommunitySort,
 } from "@/lib/api/community";
 import { isApiError } from "@/lib/api/base";
-
-function plural(n: number, one: string, many: string) {
-  return `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
-}
+import { useTranslations } from "next-intl";
 
 export default function ComunidadePage() {
+  const t = useTranslations("community");
+  const tDecks = useTranslations("decks");
+  const tUi = useTranslations("ui");
   const filtersState = useDeckFiltersUrl();
   const { params, changeUrl, q, years, subjectIds, clearFilters, hasFilters, setQInput } = filtersState;
   const sort: CommunitySort = params.get("sort") === "recent" ? "recent" : "popular";
@@ -47,10 +47,10 @@ export default function ComunidadePage() {
         onError: (err) =>
           setSaveError(
             isApiError(err) && err.status === 404
-              ? `"${deck.name}" não está mais disponível.`
+              ? t("unavailableNamed", { name: deck.name })
               : saved
-                ? "Não foi possível salvar o deck. Tente de novo."
-                : "Não foi possível remover o deck. Tente de novo.",
+                ? t("saveError")
+                : t("removeError"),
           ),
       },
     );
@@ -75,19 +75,17 @@ export default function ComunidadePage() {
 
   const items = decks.data?.pages.flatMap((p) => p.items) ?? [];
   const total = decks.data?.pages[0]?.total ?? 0;
-  const summary = hasFilters
-    ? plural(total, "deck encontrado", "decks encontrados")
-    : `${plural(total, "deck público", "decks públicos")} · mostrando os ${sort === "popular" ? "mais salvos" : "mais recentes"}`;
+  const summary = hasFilters ? t("found", { count: total }) : t("summary", { count: total, sort });
 
   const sortTabs = (variant: "line" | "block") => (
     <SegmentedTabs<CommunitySort>
-      ariaLabel="Ordenar decks"
+      ariaLabel={t("sortLabel")}
       variant={variant}
       value={sort}
       onChange={onSortChange}
       items={[
-        { value: "popular", label: "Populares", icon: <Flame aria-hidden strokeWidth={1.75} /> },
-        { value: "recent", label: "Recentes", icon: <Clock aria-hidden strokeWidth={1.75} /> },
+        { value: "popular", label: t("popular"), icon: <Flame aria-hidden strokeWidth={1.75} /> },
+        { value: "recent", label: t("recent"), icon: <Clock aria-hidden strokeWidth={1.75} /> },
       ]}
     />
   );
@@ -95,17 +93,17 @@ export default function ComunidadePage() {
   return (
     <div className="flex flex-col gap-7 md:gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="m-0 font-display text-title-1 text-ink">Comunidade</h1>
+        <h1 className="m-0 font-display text-title-1 text-ink">{t("title")}</h1>
         <p className="m-0 text-ink-muted">
-          Decks públicos de outros estudantes.
-          <span className="max-md:hidden"> Salve um e ele aparece em Flashcards, pronto para estudar.</span>
+          {t("subtitle")}
+          <span className="max-md:hidden"> {t("subtitleMore")}</span>
         </p>
       </header>
 
       <div className="flex flex-col gap-4 md:gap-5">
         <DeckFilters
           state={filtersState}
-          searchPlaceholder="Buscar por nome ou assunto"
+          searchPlaceholder={t("searchPlaceholder")}
           mobileSlot={sortTabs("block")}
           trailing={sortTabs("line")}
         />
@@ -123,20 +121,20 @@ export default function ComunidadePage() {
       ) : null}
 
       {decks.isLoading ? (
-        <p className="m-0 text-center font-sans text-ink-muted py-10">Carregando decks…</p>
+        <p className="m-0 text-center font-sans text-ink-muted py-10">{tDecks("loading")}</p>
       ) : decks.isError ? (
         <p role="alert" className="m-0 text-center font-sans text-ink-muted py-10">
-          Não foi possível carregar a Comunidade.{" "}
+          {t("loadError")}{" "}
           <Button variant="ghost" size="sm" onClick={() => decks.refetch()}>
-            Tentar de novo
+            {t("tryAgain")}
           </Button>
         </p>
       ) : items.length === 0 ? (
         hasFilters ? (
           <EmptyState
             icon={<Search strokeWidth={1.75} />}
-            title="Nenhum deck com esses filtros"
-            body="Tente outra busca ou tire um dos filtros."
+            title={tDecks("emptyFiltersTitle")}
+            body={t("emptyFiltersBody")}
             primaryAction={
               <Button
                 variant="primary"
@@ -145,17 +143,17 @@ export default function ComunidadePage() {
                   clearFilters();
                 }}
               >
-                Limpar filtros
+                {tUi("clearFilters")}
               </Button>
             }
           />
         ) : (
           <EmptyState
-            title="Ainda não há decks públicos do seu curso"
-            body="Quando alguém publicar um deck, ele aparece aqui. Você também pode publicar os seus."
+            title={t("emptyTitle")}
+            body={t("emptyBody")}
             primaryAction={
               <ButtonLink href="/flashcards/novo" iconLeft={<Plus aria-hidden strokeWidth={1.75} />}>
-                Criar deck
+                {tDecks("createDeck")}
               </ButtonLink>
             }
           />
@@ -163,7 +161,7 @@ export default function ComunidadePage() {
       ) : (
         <>
           <section
-            aria-label="Decks da comunidade"
+            aria-label={t("gridLabel")}
             className="-mt-4 md:-mt-3 grid gap-x-4 gap-y-4 md:gap-y-6 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]"
           >
             {items.map((deck) => (
@@ -178,9 +176,9 @@ export default function ComunidadePage() {
                 size="sm"
                 onClick={() => decks.fetchNextPage()}
                 loading={decks.isFetchingNextPage}
-                loadingText="Carregando…"
+                loadingText={tDecks("loadingMore")}
               >
-                Carregar mais
+                {tDecks("loadMore")}
               </Button>
             </div>
           ) : null}
@@ -194,9 +192,9 @@ export default function ComunidadePage() {
           if (unsaving) setSaved(unsaving, false);
           setUnsaving(null);
         }}
-        title="Remover este deck dos seus flashcards?"
-        description="Seu progresso de estudo com este deck será apagado."
-        confirmLabel="Remover"
+        title={tDecks("removeSavedTitle")}
+        description={tDecks("removeSavedBody")}
+        confirmLabel={tDecks("remove")}
         variant="danger"
       />
     </div>

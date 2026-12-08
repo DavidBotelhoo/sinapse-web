@@ -1,5 +1,6 @@
 import type { ImportPair } from "@/lib/api/imports";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type ImportPreviewListProps = {
   pairs: ReadonlyArray<ImportPair>;
@@ -8,6 +9,7 @@ export type ImportPreviewListProps = {
 };
 
 export function ImportPreviewList({ pairs, limit = 20, className }: ImportPreviewListProps) {
+  const t = useTranslations("decks");
   const shown = pairs.slice(0, limit);
   return (
     <ol className={cn("flex flex-col gap-2 m-0 p-0 list-none", className)}>
@@ -30,7 +32,7 @@ export function ImportPreviewList({ pairs, limit = 20, className }: ImportPrevie
             <span className="font-sans font-semibold text-[14px] leading-5 text-ink">{pair.question}</span>
             {warn ? (
               <span className="font-sans font-semibold text-[14px] leading-5 text-warning">
-                Sem resposta no arquivo
+                {t("noAnswerInFile")}
               </span>
             ) : (
               <span className="font-sans text-[14px] leading-5 text-ink-muted whitespace-pre-line">{pair.answer}</span>

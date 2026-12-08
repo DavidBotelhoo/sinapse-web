@@ -8,11 +8,11 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ReviewAgenda } from "@/components/ui/ReviewAgenda";
 import { useAgenda, type Agenda } from "@/lib/api/stats";
 import { useCreateSession } from "@/lib/api/study";
-import { cardsLabel, num } from "@/components/study/format";
 import { startSessionError } from "@/components/study/errors";
 import { SubscriptionNotice } from "@/components/billing/SubscriptionNotice";
 import { useAccessGate } from "@/components/billing/useAccessGate";
-import { dayOfMonth, sinceLabel, weekdayLong, weekdayShort } from "./dates";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 /** Agenda de revisão da Início, com a escolha do dia. */
 export function AgendaCard({ initial }: { initial: Agenda }) {
@@ -24,6 +24,9 @@ export function AgendaCard({ initial }: { initial: Agenda }) {
   const [navigating, startNavigation] = useTransition();
   const gate = useAccessGate();
   const [askedWithoutAccess, setAskedWithoutAccess] = useState(false);
+  const t = useTranslations("home");
+  const tStudy = useTranslations("study");
+  const f = useFormat();
 
   const data = agenda.data ?? initial;
   // Enquanto o dia escolhido carrega, a lista anterior fica (placeholderData), mas o botão segue o dia escolhido.
@@ -32,21 +35,21 @@ export function AgendaCard({ initial }: { initial: Agenda }) {
   const todayTotal = data.days[0]?.total ?? 0;
 
   const days = data.days.map((d, i) => {
-    const label = i === 0 ? "Hoje" : weekdayShort(d.date);
-    const prefix = i === 0 ? `Hoje, ${weekdayLong(d.date).toLowerCase()}` : weekdayLong(d.date);
-    const count = d.total > 0 ? cardsLabel(d.total) : "nenhum card";
+    const label = i === 0 ? t("today") : f.weekdayShort(d.date);
+    const prefix = i === 0 ? t("todayLong", { weekday: f.weekdayLong(d.date).toLowerCase() }) : f.weekdayLong(d.date);
+    const count = d.total > 0 ? f.cards(d.total) : t("noCards");
     return {
       key: d.date,
       label,
-      date: dayOfMonth(d.date),
+      date: f.dayOfMonth(d.date),
       load: d.total,
-      ariaLabel: `${prefix} ${dayOfMonth(d.date)}, ${count}`,
+      ariaLabel: `${prefix} ${f.dayOfMonth(d.date)}, ${count}`,
     };
   });
 
   const items = data.decks.map((deck) => {
-    const parts = [deck.subjects[0]?.name, `${deck.year}º ano`];
-    if (deck.overdue > 0 && deck.overdueSince) parts.push(`atrasado desde ${sinceLabel(deck.overdueSince, today)}`);
+    const parts = [deck.subjects[0]?.name, f.year(deck.year)];
+    if (deck.overdue > 0 && deck.overdueSince) parts.push(t("overdueSince", { since: f.since(deck.overdueSince, today) }));
     return {
       id: deck.id,
       name: deck.name,
@@ -68,7 +71,7 @@ export function AgendaCard({ initial }: { initial: Agenda }) {
     );
   }
 
-  const sessionError = create.isError ? startSessionError(create.error) : null;
+  const sessionError = create.isError ? startSessionError(create.error, tStudy) : null;
 
   let action = null;
   if (isToday && todayTotal > 0) {
@@ -79,12 +82,12 @@ export function AgendaCard({ initial }: { initial: Agenda }) {
           block
           onClick={reviewToday}
           loading={create.isPending || (create.isSuccess && navigating)}
-          loadingText="Montando a sessão"
+          loadingText={t("buildingSession")}
           iconLeft={<Play aria-hidden strokeWidth={1.75} className="size-5" />}
         >
-          Revisar {todayTotal === 1 ? "o 1 de hoje" : `os ${num(todayTotal)} de hoje`}
+          {t("reviewToday", { count: todayTotal })}
         </Button>
-        {askedWithoutAccess ? <SubscriptionNotice what="estudar" /> : null}
+        {askedWithoutAccess ? <SubscriptionNotice what="study" /> : null}
         {sessionError ? (
           <p role="alert" className="m-0 text-center font-semibold text-[13px] leading-[18px] text-danger">
             {sessionError}
@@ -95,7 +98,7 @@ export function AgendaCard({ initial }: { initial: Agenda }) {
   } else if (isToday) {
     action = (
       <ButtonLink href="/estudar" variant="secondary" block>
-        Estudar algo novo
+        {t("studySomethingNew")}
       </ButtonLink>
     );
   }
@@ -108,7 +111,7 @@ export function AgendaCard({ initial }: { initial: Agenda }) {
       weekTotal={data.total}
       items={items}
       busy={agenda.isFetching && showingDate !== date}
-      emptyText={isToday ? "Nada para revisar hoje" : "Nenhum card para este dia."}
+      emptyText={isToday ? t("emptyToday") : t("emptyDay")}
       action={action}
     />
   );

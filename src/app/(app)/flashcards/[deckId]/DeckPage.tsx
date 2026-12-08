@@ -25,9 +25,11 @@ import {
 } from "@/lib/api/decks";
 import { isApiError } from "@/lib/api/base";
 import { SubscriptionNotice } from "@/components/billing/SubscriptionNotice";
+import { useTranslations } from "next-intl";
 
 export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: DeckDetail; justSaved?: boolean }) {
   const router = useRouter();
+  const t = useTranslations("decks");
   const deckQ = useDeckQuery(initialDeck.id);
   const deck = deckQ.data ?? initialDeck;
 
@@ -51,7 +53,7 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
     toggleFav.mutate(
       { id: deck.id, favorite: !deck.isFavorite },
       {
-        onError: (err) => setTopError(isApiError(err) ? err.message : "Não foi possível salvar."),
+        onError: (err) => setTopError(isApiError(err) ? err.message : t("favError")),
       },
     );
   }
@@ -62,7 +64,7 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
       { id: deck.id, visibility: deck.visibility === "PUBLIC" ? "PRIVATE" : "PUBLIC" },
       {
         onSuccess: () => setPublishOpen(false),
-        onError: (err) => setTopError(isApiError(err) ? err.message : "Não foi possível atualizar."),
+        onError: (err) => setTopError(isApiError(err) ? err.message : t("updateError")),
       },
     );
   }
@@ -71,7 +73,7 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
     setTopError(null);
     deleteDeck.mutate(deck.id, {
       onSuccess: () => router.push("/flashcards"),
-      onError: (err) => setTopError(isApiError(err) ? err.message : "Não foi possível excluir."),
+      onError: (err) => setTopError(isApiError(err) ? err.message : t("deleteError")),
     });
   }
 
@@ -81,7 +83,7 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
       { id: deck.id, saved: false },
       {
         onSuccess: () => router.push("/flashcards?scope=community"),
-        onError: (err) => setTopError(isApiError(err) ? err.message : "Não foi possível remover."),
+        onError: (err) => setTopError(isApiError(err) ? err.message : t("removeError")),
       },
     );
   }
@@ -111,13 +113,13 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
         onToggleFavorite={onFav}
         onStudy={study.start}
         studying={study.starting}
-        studyLabel={justSaved ? "Estudar agora" : "Estudar este deck"}
+        studyLabel={justSaved ? t("studyNow") : t("studyDeck")}
         menu={menu}
       />
 
       {reported ? <ReportedNotice /> : null}
 
-      {study.needsSubscription ? <SubscriptionNotice what="estudar" /> : null}
+      {study.needsSubscription ? <SubscriptionNotice what="study" /> : null}
 
       {study.error || topError ? (
         <p role="alert" className="m-0 px-3 py-2 rounded-md bg-danger-soft text-danger font-sans font-medium text-[13px] leading-[18px]">
@@ -140,7 +142,7 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
                 iconLeft={<FileUp strokeWidth={1.75} className="size-[18px]" />}
                 onClick={() => setImportOpen(true)}
               >
-                Importar mais cards
+                {t("importMore")}
               </Button>
             </div>
           ) : null
@@ -164,9 +166,9 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
         onConfirm={confirmDelete}
-        title="Excluir este deck?"
-        description="Essa ação não dá para desfazer. Os cards do deck e seu progresso são apagados."
-        confirmLabel="Excluir deck"
+        title={t("deleteTitle")}
+        description={t("deleteBody")}
+        confirmLabel={t("deleteDeck")}
         variant="danger"
         loading={deleteDeck.isPending}
       />
@@ -175,13 +177,9 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
         open={publishOpen}
         onClose={() => setPublishOpen(false)}
         onConfirm={confirmTogglePublish}
-        title={deck.visibility === "PUBLIC" ? "Tornar este deck privado?" : "Publicar na Comunidade?"}
-        description={
-          deck.visibility === "PUBLIC"
-            ? "O deck sai da Comunidade. Quem já tinha salvado continua com acesso, mas o deck para de aparecer na busca."
-            : "Seu deck vai aparecer na Comunidade com seu primeiro nome. Outras pessoas vão poder salvar e estudar."
-        }
-        confirmLabel={deck.visibility === "PUBLIC" ? "Tornar privado" : "Publicar"}
+        title={deck.visibility === "PUBLIC" ? t("makePrivateTitle") : t("publishTitle")}
+        description={deck.visibility === "PUBLIC" ? t("makePrivateBody") : t("publishBody")}
+        confirmLabel={deck.visibility === "PUBLIC" ? t("makePrivate") : t("publish")}
         loading={updateDeck.isPending}
       />
 
@@ -196,9 +194,9 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
         open={removeSavedOpen}
         onClose={() => setRemoveSavedOpen(false)}
         onConfirm={confirmRemoveSaved}
-        title="Remover este deck dos seus flashcards?"
-        description="Seu progresso de estudo com este deck será apagado."
-        confirmLabel="Remover"
+        title={t("removeSavedTitle")}
+        description={t("removeSavedBody")}
+        confirmLabel={t("remove")}
         variant="danger"
         loading={toggleSaved.isPending}
       />

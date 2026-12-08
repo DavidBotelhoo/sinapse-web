@@ -11,6 +11,7 @@ import { EmptyDecks } from "@/components/decks/EmptyDecks";
 import { useDeckFiltersUrl } from "@/components/decks/useDeckFiltersUrl";
 import { useDecksQuery, useToggleFavorite, type Scope } from "@/lib/api/decks";
 import { isApiError } from "@/lib/api/base";
+import { useTranslations } from "next-intl";
 
 const SCOPES: ReadonlyArray<Scope> = ["all", "mine", "community", "favorites"];
 
@@ -24,6 +25,7 @@ export default function FlashcardsPage() {
 
   const scope: Scope = isScope(params.get("scope")) ? (params.get("scope") as Scope) : "all";
   const [toggleError, setToggleError] = useState<string | null>(null);
+  const t = useTranslations("decks");
 
   const decks = useDecksQuery({ scope, year: years, subjectIds, q });
 
@@ -34,7 +36,7 @@ export default function FlashcardsPage() {
       { id, favorite },
       {
         onError: (err) => {
-          setToggleError(isApiError(err) ? err.message : "Não foi possível salvar o favorito.");
+          setToggleError(isApiError(err) ? err.message : t("favoriteError"));
         },
       },
     );
@@ -70,9 +72,9 @@ export default function FlashcardsPage() {
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="m-0 font-display font-bold text-title-1 text-ink">Flashcards</h1>
+          <h1 className="m-0 font-display font-bold text-title-1 text-ink">{t("title")}</h1>
           <p className="m-0 font-sans text-body text-ink-muted">
-            Seus decks e os que você salvou da Comunidade.
+            {t("subtitle")}
           </p>
         </div>
         <Link
@@ -80,24 +82,24 @@ export default function FlashcardsPage() {
           className="inline-flex items-center justify-center gap-2 h-control px-5 rounded-md bg-primary text-on-primary font-sans font-semibold text-[15px] no-underline hover:bg-primary-hover [&_svg]:size-[18px]"
         >
           <Plus aria-hidden strokeWidth={1.75} />
-          Criar deck
+          {t("createDeck")}
         </Link>
       </header>
 
       <div className="flex flex-col gap-4">
         <SegmentedTabs
-          ariaLabel="Filtrar flashcards"
+          ariaLabel={t("filterLabel")}
           value={scope}
           onChange={onScopeChange}
           items={[
-            { value: "all", label: "Todos", count: counts?.all },
-            { value: "mine", label: "Meus", count: counts?.mine },
-            { value: "community", label: "Da comunidade", count: counts?.community },
-            { value: "favorites", label: "Favoritos", count: counts?.favorites },
+            { value: "all", label: t("scopeAll"), count: counts?.all },
+            { value: "mine", label: t("scopeMine"), count: counts?.mine },
+            { value: "community", label: t("scopeCommunity"), count: counts?.community },
+            { value: "favorites", label: t("scopeFavorites"), count: counts?.favorites },
           ]}
         />
 
-        <DeckFilters state={filtersState} searchPlaceholder="Buscar deck pelo nome" />
+        <DeckFilters state={filtersState} searchPlaceholder={t("searchPlaceholder")} />
       </div>
 
       {toggleError ? (
@@ -107,7 +109,7 @@ export default function FlashcardsPage() {
       ) : null}
 
       {decks.isLoading ? (
-        <p className="m-0 text-center font-sans text-ink-muted py-10">Carregando decks…</p>
+        <p className="m-0 text-center font-sans text-ink-muted py-10">{t("loading")}</p>
       ) : items.length === 0 ? (
         <EmptyDecks scope={scope} hasFilters={hasFilters} onClearFilters={clearFilters} />
       ) : (
@@ -121,9 +123,9 @@ export default function FlashcardsPage() {
                 size="sm"
                 onClick={() => decks.fetchNextPage()}
                 loading={decks.isFetchingNextPage}
-                loadingText="Carregando…"
+                loadingText={t("loadingMore")}
               >
-                Carregar mais
+                {t("loadMore")}
               </Button>
             </div>
           ) : null}

@@ -11,6 +11,7 @@ import { useAppendImport } from "@/lib/api/decks";
 import { isApiError } from "@/lib/api/base";
 import { SubscriptionNotice } from "@/components/billing/SubscriptionNotice";
 import { useAccessGate } from "@/components/billing/useAccessGate";
+import { useTranslations } from "next-intl";
 
 export type ImportMoreDialogProps = {
   open: boolean;
@@ -24,6 +25,8 @@ export function ImportMoreDialog(props: ImportMoreDialogProps) {
 }
 
 function ImportMoreDialogBody({ deckId, onClose }: ImportMoreDialogProps) {
+  const t = useTranslations("decks");
+  const tCommon = useTranslations("common");
   const [file, setFile] = useState<File | null>(null);
   const [importId, setImportId] = useState<string | null>(null);
   const [topError, setTopError] = useState<string | null>(null);
@@ -43,7 +46,7 @@ function ImportMoreDialogBody({ deckId, onClose }: ImportMoreDialogProps) {
     } catch (err) {
       setFile(null);
       if (gate.handle(err)) return;
-      setTopError(isApiError(err) ? err.message : "Não foi possível enviar o arquivo.");
+      setTopError(isApiError(err) ? err.message : t("uploadError"));
     }
   }
 
@@ -61,7 +64,7 @@ function ImportMoreDialogBody({ deckId, onClose }: ImportMoreDialogProps) {
       onClose();
     } catch (err) {
       if (gate.handle(err)) return removeFile();
-      setTopError(isApiError(err) ? err.message : "Não foi possível importar os cards.");
+      setTopError(isApiError(err) ? err.message : t("importError"));
     }
   }
 
@@ -73,22 +76,24 @@ function ImportMoreDialogBody({ deckId, onClose }: ImportMoreDialogProps) {
     <Dialog
       open
       onClose={onClose}
-      title="Importar mais cards"
-      description="Envie outro PDF ou Word. Os cards novos vão para o fim do deck."
+      title={t("importMore")}
+      description={t("importMoreBody")}
       size="lg"
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={appendImport.isPending}>
-            Cancelar
+            {tCommon("cancel")}
           </Button>
           <Button
             variant="primary"
             onClick={confirmImport}
             disabled={!ready || gate.blocked || appendImport.isPending}
             loading={appendImport.isPending}
-            loadingText="Importando…"
+            loadingText={t("importing")}
           >
-            Importar {importDetail?.pairsFound ? `${importDetail.pairsFound - (importDetail.pairsMissingAnswer ?? 0)} cards` : "cards"}
+            {t("importCards", {
+              count: importDetail?.pairsFound ? importDetail.pairsFound - (importDetail.pairsMissingAnswer ?? 0) : 0,
+            })}
           </Button>
         </>
       }
@@ -103,7 +108,7 @@ function ImportMoreDialogBody({ deckId, onClose }: ImportMoreDialogProps) {
       ) : null}
 
       {gate.blocked ? (
-        <SubscriptionNotice what="importar arquivos" />
+        <SubscriptionNotice what="import" />
       ) : !file ? (
         <FileDrop state={dropState} onFile={onPickFile} />
       ) : (
@@ -113,7 +118,7 @@ function ImportMoreDialogBody({ deckId, onClose }: ImportMoreDialogProps) {
       {ready && importDetail && importDetail.pairs.length > 0 ? (
         <div className="grid gap-2 max-h-[280px] overflow-y-auto border-t border-line pt-3">
           <p className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-            Prévia dos novos cards
+            {t("newCardsPreview")}
           </p>
           <ImportPreviewList pairs={importDetail.pairs} limit={10} />
         </div>

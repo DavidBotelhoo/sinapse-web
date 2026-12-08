@@ -4,6 +4,7 @@ import { X, CheckCircle2, CircleAlert } from "lucide-react";
 import { ProgressBar } from "@/components/ui/StatCard";
 import type { ImportDetail } from "@/lib/api/imports";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type ImportFileCardProps = {
   file: File;
@@ -12,6 +13,8 @@ export type ImportFileCardProps = {
 };
 
 export function ImportFileCard({ file, importDetail, onRemove }: ImportFileCardProps) {
+  const t = useTranslations("decks");
+  const tUi = useTranslations("ui");
   const badge = file.name.toLowerCase().endsWith(".pdf") ? "PDF" : "DOCX";
   const status = importDetail?.status ?? "PENDING";
   const reading = status === "PENDING" || status === "PROCESSING";
@@ -31,36 +34,38 @@ export function ImportFileCard({ file, importDetail, onRemove }: ImportFileCardP
         </span>
         {reading ? (
           <>
-            <ProgressBar value={importDetail?.progress ?? 0} label="Lendo arquivo" />
+            <ProgressBar value={importDetail?.progress ?? 0} label={tUi("readingFile")} />
             <Meta tone="muted">
-              Lendo perguntas… {Math.round(importDetail?.progress ?? 0)}%
+              {tUi("readingQuestions", { pct: Math.round(importDetail?.progress ?? 0) })}
             </Meta>
           </>
         ) : status === "READY" ? (
           (importDetail?.pairsMissingAnswer ?? 0) > 0 ? (
             <Meta tone="warn">
               <CircleAlert aria-hidden strokeWidth={1.75} />
-              {importDetail!.pairsFound! - importDetail!.pairsMissingAnswer!} prontas ·{" "}
-              {importDetail!.pairsMissingAnswer} perguntas sem resposta
+              {t("readyWithMissing", {
+                ready: (importDetail?.pairsFound ?? 0) - (importDetail?.pairsMissingAnswer ?? 0),
+                missing: importDetail?.pairsMissingAnswer ?? 0,
+              })}
             </Meta>
           ) : (
             <Meta tone="ok">
               <CheckCircle2 aria-hidden strokeWidth={1.75} />
-              {importDetail!.pairsFound} perguntas com resposta encontradas
+              {t("foundAll", { count: importDetail?.pairsFound ?? 0 })}
             </Meta>
           )
         ) : failed ? (
           <Meta tone="warn">
             <CircleAlert aria-hidden strokeWidth={1.75} />
-            {importDetail?.error ?? "Não foi possível ler o arquivo."}
+            {importDetail?.error ?? t("readFailed")}
           </Meta>
         ) : (
-          <Meta tone="muted">Pronto para começar.</Meta>
+          <Meta tone="muted">{t("readyToStart")}</Meta>
         )}
       </div>
       <button
         type="button"
-        aria-label={reading ? "Cancelar leitura" : "Remover arquivo"}
+        aria-label={reading ? tUi("cancelReading") : tUi("removeFile")}
         onClick={onRemove}
         className="grid place-items-center size-control-sm rounded-full bg-transparent text-ink-muted cursor-pointer hover:bg-surface-2 hover:text-ink [&_svg]:size-5"
       >

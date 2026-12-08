@@ -1,6 +1,8 @@
 import { ProgressBar } from "@/components/ui/StatCard";
 import type { DeckDetail } from "@/lib/api/decks";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 export type DeckStatsProps = {
   stats: DeckDetail["myStats"];
@@ -9,17 +11,19 @@ export type DeckStatsProps = {
 
 /** Números do deck (dk-stats): 4 colunas no desktop, 2 no celular. */
 export function DeckStats({ stats, className }: DeckStatsProps) {
+  const t = useTranslations("decks");
+  const f = useFormat();
   return (
     <dl className={cn("grid grid-cols-2 md:grid-cols-4 gap-[10px] md:gap-3 m-0", className)}>
-      <Stat label="Domínio" value={<>{stats.masteryPct}<Unit>%</Unit></>}>
+      <Stat label={t("mastery")} value={<>{stats.masteryPct}<Unit>%</Unit></>}>
         {/* Segundo dd do mesmo termo: o <dl> só aceita dt e dd dentro de cada grupo. */}
         <dd className="m-0">
-          <ProgressBar value={stats.masteryPct} label="Domínio" />
+          <ProgressBar value={stats.masteryPct} label={t("mastery")} />
         </dd>
       </Stat>
-      <Stat label="Para hoje" value={stats.dueToday + stats.overdue} />
-      <Stat label="Novos" value={stats.newCount} />
-      <Stat label="Taxa de acerto" value={stats.accuracy === null ? "—" : `${Math.round(stats.accuracy)}%`} />
+      <Stat label={t("statDue")} value={f.num(stats.dueToday + stats.overdue)} />
+      <Stat label={t("statNew")} value={f.num(stats.newCount)} />
+      <Stat label={t("statAccuracy")} value={stats.accuracy === null ? "—" : f.percent(Math.round(stats.accuracy))} />
     </dl>
   );
 }

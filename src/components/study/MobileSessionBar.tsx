@@ -3,6 +3,7 @@
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type MobileSessionBarProps = {
   summary: string;
@@ -29,6 +30,7 @@ export function MobileSessionBar({
   error,
   className,
 }: MobileSessionBarProps) {
+  const t = useTranslations("study");
   return (
     <div
       data-sinapse-session-bar
@@ -49,7 +51,7 @@ export function MobileSessionBar({
         disabled={!canStart}
         onClick={onStart}
         loading={starting}
-        loadingText="Montando a sessão"
+        loadingText={t("buildingSession")}
         iconLeft={<Play aria-hidden strokeWidth={1.75} className="size-5" />}
         className="disabled:opacity-45"
       >

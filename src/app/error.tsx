@@ -4,23 +4,25 @@ import { useEffect } from "react";
 import { StatusPage } from "@/components/app/StatusPage";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { useTranslations } from "next-intl";
 
 /** Erro inesperado ao renderizar uma tela. `retry` busca os dados de novo e renderiza outra vez. */
 export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  const t = useTranslations("errors");
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
     <StatusPage
-      title="Algo deu errado"
-      body="Não foi possível carregar esta tela. Tente de novo; se continuar, volte daqui a pouco."
+      title={t("errorTitle")}
+      body={t("errorBody")}
       actions={
         <>
           <ButtonLink href="/inicio" variant="secondary">
-            Ir para o início
+            {t("goHome")}
           </ButtonLink>
-          <Button onClick={() => retry()}>Tentar de novo</Button>
+          <Button onClick={() => retry()}>{t("tryAgain")}</Button>
         </>
       }
     />

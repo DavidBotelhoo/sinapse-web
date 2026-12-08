@@ -3,7 +3,8 @@
 import { StatusPill } from "@/components/decks/StatusPill";
 import { Tag } from "@/components/ui/Tag";
 import { SelectCheck } from "./SelectCheck";
-import { cardsLabel } from "./format";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 export type SelectableDeckRowProps = {
   name: string;
@@ -29,6 +30,8 @@ export function SelectableDeckRow({
   selected,
   onToggle,
 }: SelectableDeckRowProps) {
+  const t = useTranslations("study");
+  const f = useFormat();
   const shown = subjects.slice(0, 2);
   const more = subjects.length - shown.length;
   return (
@@ -43,15 +46,15 @@ export function SelectableDeckRow({
       <span className="flex-1 min-w-0 flex flex-col gap-1">
         <span className="font-semibold text-[15px] leading-5">{name}</span>
         <span className="flex flex-wrap items-center gap-[6px] font-medium text-[13px] leading-[18px] text-ink-muted">
-          <Tag>{year}º ano</Tag>
+          <Tag>{f.year(year)}</Tag>
           {shown.map((s) => (
             <Tag key={s.id} tone="brand">
               {s.name}
             </Tag>
           ))}
           {more > 0 ? <Tag>+{more}</Tag> : null}
-          {cardsLabel(cardCount)}
-          {ownerFirstName ? ` · por ${ownerFirstName}` : null}
+          {f.cards(cardCount)}
+          {ownerFirstName ? t("byOwner", { name: ownerFirstName }) : null}
         </span>
       </span>
       <StatusPill kind="deck" dueToday={dueToday} overdue={overdue} className="shrink-0" />

@@ -5,7 +5,8 @@ import { Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { RemovableChip } from "@/components/ui/Chip";
 import { Tag } from "@/components/ui/Tag";
-import { num } from "./format";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 import { cn } from "@/lib/cn";
 
 export type SessionPanelProps = {
@@ -41,6 +42,8 @@ export function SessionPanel({
   options,
   className,
 }: SessionPanelProps) {
+  const t = useTranslations("study");
+  const f = useFormat();
   return (
     <aside
       aria-labelledby="st-sessao"
@@ -51,27 +54,27 @@ export function SessionPanel({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="st-sessao" className="m-0 font-display font-semibold text-[20px] leading-[26px] text-ink">
-          Sua sessão
+          {t("yourSession")}
         </h2>
         {selectionLabel ? <Tag tone="brand">{selectionLabel}</Tag> : null}
       </div>
 
       {selected.length > 0 ? (
-        <div className="flex flex-wrap gap-2" aria-label="Selecionados">
+        <div className="flex flex-wrap gap-2" aria-label={t("selected")}>
           {selected.map((s) => (
-            <RemovableChip key={s.id} onRemove={() => onRemove(s.id)} removeLabel={`Remover ${s.name}`}>
+            <RemovableChip key={s.id} onRemove={() => onRemove(s.id)} removeLabel={t("removeItem", { name: s.name })}>
               <span className="max-w-[220px] overflow-hidden text-ellipsis">{s.name}</span>
             </RemovableChip>
           ))}
         </div>
       ) : (
-        <p className="m-0 text-ink-muted">Nada selecionado ainda. Toque nos temas ou decks que quer revisar.</p>
+        <p className="m-0 text-ink-muted">{t("nothingSelectedYet")}</p>
       )}
 
       <dl className="grid grid-cols-3 gap-2 m-0">
-        <Fact term="Cards" value={num(cards)} />
-        <Fact term="Pendentes" value={num(pending)} />
-        <Fact term="Tempo" value={timeLabel} />
+        <Fact term={t("factCards")} value={f.num(cards)} />
+        <Fact term={t("factPending")} value={f.num(pending)} />
+        <Fact term={t("factTime")} value={timeLabel} />
       </dl>
 
       <div className="grid gap-2">
@@ -82,7 +85,7 @@ export function SessionPanel({
           disabled={!canStart}
           onClick={onStart}
           loading={starting}
-          loadingText="Montando a sessão"
+          loadingText={t("buildingSession")}
           iconLeft={<Play aria-hidden strokeWidth={1.75} className="size-5" />}
           className="disabled:opacity-45"
         >

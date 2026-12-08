@@ -13,6 +13,7 @@ import { Button } from "./Button";
 import { Chip, RemovableChip } from "./Chip";
 import { SearchField } from "./SearchField";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type FilterOption = {
   value: string;
@@ -40,6 +41,7 @@ export type FilterBarProps = {
 };
 
 export function FilterBar({ filters, onClearAll, removedLabel, className, trailing }: FilterBarProps) {
+  const t = useTranslations("ui");
   const activeCount = filters.reduce((n, f) => n + f.selected.length, 0);
   const activeItems = filters.flatMap((f) =>
     f.selected.map((v) => {
@@ -61,7 +63,7 @@ export function FilterBar({ filters, onClearAll, removedLabel, className, traili
               removeLabel={
                 removedLabel
                   ? removedLabel(item.filterLabel, item.label)
-                  : `Remover filtro ${item.label}`
+                  : t("removeFilter", { label: item.label })
               }
               onRemove={() => item.onChange(item.selected.filter((v) => v !== item.value))}
             >
@@ -70,7 +72,7 @@ export function FilterBar({ filters, onClearAll, removedLabel, className, traili
           ))}
           {onClearAll ? (
             <Button variant="ghost" size="sm" onClick={onClearAll}>
-              Limpar filtros
+              {t("clearFilters")}
             </Button>
           ) : null}
         </>
@@ -188,6 +190,7 @@ function FilterPopoverBody({
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState<ReadonlyArray<string>>(filter.selected);
+  const t = useTranslations("ui");
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -232,7 +235,7 @@ function FilterPopoverBody({
       )}
       <div className="flex items-center justify-between gap-2 pt-3 border-t border-line">
         <Button variant="ghost" size="sm" onClick={() => setDraft([])}>
-          Limpar
+          {t("clear")}
         </Button>
         <Button
           variant="primary"
@@ -242,7 +245,7 @@ function FilterPopoverBody({
             onClose();
           }}
         >
-          Aplicar
+          {t("apply")}
         </Button>
       </div>
     </div>
@@ -293,11 +296,12 @@ export function FilterOptionList({
   className?: string;
 }) {
   const [query, setQuery] = useState("");
+  const t = useTranslations("ui");
   const q = query.trim().toLowerCase();
   const shown = q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
   return (
     <div className={cn("grid gap-[10px]", className)}>
-      <SearchField value={query} onChange={setQuery} placeholder={`Buscar ${label.toLowerCase()}`} />
+      <SearchField value={query} onChange={setQuery} placeholder={t("search", { what: label.toLowerCase() })} />
       {shown.length === 0 ? (
         <p className="m-0 px-2 py-2 font-sans text-[13px] leading-[18px] text-ink-muted">Nenhuma matéria encontrada</p>
       ) : (

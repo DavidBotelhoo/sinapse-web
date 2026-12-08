@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Check, Minus, X } from "lucide-react";
 import { Kbd } from "./Button";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type Rating = "again" | "hard" | "easy";
 
@@ -17,14 +18,14 @@ export type RatingButtonsProps = {
 
 const ratings: ReadonlyArray<{
   value: Rating;
-  label: string;
+  label: "again" | "hard" | "easy";
   icon: typeof X;
   key: "1" | "2" | "3";
   classes: string;
 }> = [
-  { value: "again", label: "Errei", icon: X, key: "1", classes: "bg-again-soft text-on-again-soft" },
-  { value: "hard", label: "Difícil", icon: Minus, key: "2", classes: "bg-hard-soft text-on-hard-soft" },
-  { value: "easy", label: "Fácil", icon: Check, key: "3", classes: "bg-easy-soft text-on-easy-soft" },
+  { value: "again", label: "again", icon: X, key: "1", classes: "bg-again-soft text-on-again-soft" },
+  { value: "hard", label: "hard", icon: Minus, key: "2", classes: "bg-hard-soft text-on-hard-soft" },
+  { value: "easy", label: "easy", icon: Check, key: "3", classes: "bg-easy-soft text-on-easy-soft" },
 ];
 
 const byKey: Record<string, Rating> = { "1": "again", "2": "hard", "3": "easy" };
@@ -36,6 +37,7 @@ export function RatingButtons({
   keyboardEnabled = true,
   className,
 }: RatingButtonsProps) {
+  const t = useTranslations("ui");
   useEffect(() => {
     if (!keyboardEnabled || disabled) return;
     function onKey(e: KeyboardEvent) {
@@ -59,7 +61,7 @@ export function RatingButtons({
   return (
     <div
       role="group"
-      aria-label="Como você foi?"
+      aria-label={t("howDidYouDo")}
       className={cn("grid grid-cols-3 gap-3", className)}
     >
       {ratings.map((r) => {
@@ -81,7 +83,7 @@ export function RatingButtons({
           >
             <span className="flex flex-col md:flex-row items-center gap-[2px] md:gap-2">
               <Icon aria-hidden strokeWidth={1.75} className="size-5 md:size-[18px]" />
-              {r.label}
+              {t(r.label)}
               <span className="max-md:hidden [@media(hover:none)]:hidden ml-1 inline-flex">
                 <Kbd>{r.key}</Kbd>
               </span>

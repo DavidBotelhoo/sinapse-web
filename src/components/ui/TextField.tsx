@@ -10,6 +10,7 @@ import {
 } from "react";
 import { ChevronDown, CircleAlert, Eye, EyeOff, Lock } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 type BaseFieldProps = {
   label: ReactNode;
@@ -106,6 +107,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
   const inputId = id ?? autoId;
   const invalid = Boolean(error);
   const [visible, setVisible] = useState(false);
+  const t = useTranslations("ui");
   return (
     <div className={cn("grid gap-[6px] min-w-0", className)} data-invalid={invalid || undefined}>
       <Label inputId={inputId} action={action}>
@@ -127,7 +129,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
         />
         <button
           type="button"
-          aria-label={visible ? "Esconder senha" : "Mostrar senha"}
+          aria-label={visible ? t("hidePassword") : t("showPassword")}
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}
           className="grid place-items-center size-[34px] rounded-sm bg-transparent text-ink-muted hover:bg-surface-2 hover:text-ink [&_svg]:size-[18px]"

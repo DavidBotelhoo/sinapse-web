@@ -5,6 +5,7 @@ import { Plus, Search, Star, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { Scope } from "@/lib/api/decks";
+import { useTranslations } from "next-intl";
 
 export type EmptyDecksProps = {
   scope: Scope;
@@ -13,15 +14,17 @@ export type EmptyDecksProps = {
 };
 
 export function EmptyDecks({ scope, hasFilters, onClearFilters }: EmptyDecksProps) {
+  const t = useTranslations("decks");
+  const tUi = useTranslations("ui");
   if (hasFilters) {
     return (
       <EmptyState
         icon={<Search strokeWidth={1.75} />}
-        title="Nenhum deck com esses filtros"
-        body="Tente aumentar a busca ou remova um dos filtros."
+        title={t("emptyFiltersTitle")}
+        body={t("emptyFiltersBody")}
         primaryAction={
           <Button variant="primary" onClick={onClearFilters}>
-            Limpar filtros
+            {tUi("clearFilters")}
           </Button>
         }
       />
@@ -32,14 +35,14 @@ export function EmptyDecks({ scope, hasFilters, onClearFilters }: EmptyDecksProp
     return (
       <EmptyState
         icon={<Star strokeWidth={1.75} fill="currentColor" />}
-        title="Marque decks com a estrela para achá-los aqui"
-        body="Favoritos são para você achar rápido os decks que estuda mais."
+        title={t("emptyFavoritesTitle")}
+        body={t("emptyFavoritesBody")}
         primaryAction={
           <Link
             href="/flashcards?scope=all"
             className="inline-flex items-center justify-center gap-2 h-control px-5 rounded-md bg-primary text-on-primary font-sans font-semibold text-[15px] no-underline hover:bg-primary-hover"
           >
-            Ver todos
+            {t("seeAll")}
           </Link>
         }
       />
@@ -50,14 +53,14 @@ export function EmptyDecks({ scope, hasFilters, onClearFilters }: EmptyDecksProp
     return (
       <EmptyState
         icon={<Plus strokeWidth={1.75} />}
-        title="Crie seu primeiro deck"
-        body="Importe um PDF ou Word com perguntas e respostas para montar o deck."
+        title={t("emptyMineTitle")}
+        body={t("emptyMineBody")}
         primaryAction={
           <Link
             href="/flashcards/novo"
             className="inline-flex items-center justify-center gap-2 h-control px-5 rounded-md bg-primary text-on-primary font-sans font-semibold text-[15px] no-underline hover:bg-primary-hover"
           >
-            Criar deck
+            {t("createDeck")}
           </Link>
         }
       />
@@ -68,14 +71,14 @@ export function EmptyDecks({ scope, hasFilters, onClearFilters }: EmptyDecksProp
     return (
       <EmptyState
         icon={<Users strokeWidth={1.75} />}
-        title="Explore decks prontos da Comunidade"
-        body="Salve decks publicados por outros estudantes para estudar com eles."
+        title={t("emptyCommunityTitle")}
+        body={t("emptyCommunityBody")}
         primaryAction={
           <Link
             href="/comunidade"
             className="inline-flex items-center justify-center gap-2 h-control px-5 rounded-md bg-primary text-on-primary font-sans font-semibold text-[15px] no-underline hover:bg-primary-hover"
           >
-            Ir para Comunidade
+            {t("goToCommunity")}
           </Link>
         }
       />
@@ -86,14 +89,14 @@ export function EmptyDecks({ scope, hasFilters, onClearFilters }: EmptyDecksProp
   return (
     <EmptyState
       icon={<Plus strokeWidth={1.75} />}
-      title="Seu primeiro deck começa com um arquivo"
-      body="Importe um PDF ou Word, ou salve um deck da Comunidade."
+      title={t("emptyAllTitle")}
+      body={t("emptyAllBody")}
       primaryAction={
         <Link
           href="/flashcards/novo"
           className="inline-flex items-center justify-center gap-2 h-control px-5 rounded-md bg-primary text-on-primary font-sans font-semibold text-[15px] no-underline hover:bg-primary-hover"
         >
-          Criar deck
+          {t("createDeck")}
         </Link>
       }
       secondaryAction={
@@ -101,7 +104,7 @@ export function EmptyDecks({ scope, hasFilters, onClearFilters }: EmptyDecksProp
           href="/comunidade"
           className="inline-flex items-center justify-center gap-2 h-control px-5 rounded-md border border-line-strong bg-surface text-ink font-sans font-semibold text-[15px] no-underline hover:bg-surface-2"
         >
-          Explorar a Comunidade
+          {t("exploreCommunity")}
         </Link>
       }
     />

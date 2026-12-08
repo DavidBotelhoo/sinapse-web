@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { FilterDef } from "@/components/ui/FilterBar";
 import { useCourseQuery } from "@/lib/api/courses";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 function uniq<T>(arr: ReadonlyArray<T>): ReadonlyArray<T> {
   return Array.from(new Set(arr));
@@ -81,6 +83,8 @@ export function useDeckFiltersUrl() {
     [changeUrl],
   );
 
+  const t = useTranslations("decks");
+  const f = useFormat();
   const course = useCourseQuery();
   const availableYears = course.data
     ? Array.from({ length: course.data.years }, (_, i) => i + 1)
@@ -90,16 +94,16 @@ export function useDeckFiltersUrl() {
   const filters: FilterDef[] = [
     {
       id: "year",
-      label: "Ano do curso",
+      label: t("courseYear"),
       variant: "chips",
-      singleValueLabel: (v) => `${v}º ano`,
-      options: availableYears.map((y) => ({ value: String(y), label: `${y}º ano`, shortLabel: `${y}º` })),
+      singleValueLabel: (v) => f.year(Number(v)),
+      options: availableYears.map((y) => ({ value: String(y), label: f.year(y), shortLabel: f.yearShort(y) })),
       selected: years.map(String),
       onChange: setYears,
     },
     {
       id: "subject",
-      label: "Matéria",
+      label: t("subject"),
       variant: "search",
       options: availableSubjects.map((s) => ({ value: s.id, label: s.name })),
       selected: subjectIds,

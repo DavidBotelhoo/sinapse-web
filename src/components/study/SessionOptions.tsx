@@ -6,13 +6,9 @@ import { Chip } from "@/components/ui/Chip";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import type { SessionLimit, SessionOrder } from "@/lib/api/study";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
-const LIMITS: ReadonlyArray<{ value: SessionLimit; label: string }> = [
-  { value: 10, label: "10" },
-  { value: 20, label: "20" },
-  { value: 30, label: "30" },
-  { value: null, label: "Todos" },
-];
+const LIMITS: ReadonlyArray<SessionLimit> = [10, 20, 30, null];
 
 export type SessionOptionsProps = {
   limit: SessionLimit;
@@ -25,37 +21,38 @@ export type SessionOptionsProps = {
 /** "Quantos cards" e "Ordem". No desktop ficam no painel; no celular, abaixo da grade. */
 export function SessionOptions({ limit, onLimitChange, order, onOrderChange, className }: SessionOptionsProps) {
   const id = useId();
+  const t = useTranslations("study");
   return (
     <div className={cn("flex flex-wrap gap-4 md:gap-5", className)}>
       <div className="flex flex-col gap-2">
         <p id={`${id}-qtd`} className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-          Quantos cards
+          {t("howMany")}
         </p>
         <div role="radiogroup" aria-labelledby={`${id}-qtd`} className="flex flex-wrap gap-2">
           {LIMITS.map((l) => (
             <Chip
-              key={l.label}
+              key={l ?? "all"}
               role="radio"
-              selected={limit === l.value}
-              onClick={() => onLimitChange(l.value)}
+              selected={limit === l}
+              onClick={() => onLimitChange(l)}
               className="tabular-nums"
             >
-              {l.label}
+              {l ?? t("all")}
             </Chip>
           ))}
         </div>
       </div>
       <div className="flex-[1_1_260px] flex flex-col gap-2">
-        <p className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">Ordem</p>
+        <p className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">{t("order")}</p>
         <SegmentedTabs<SessionOrder>
           as="radio"
           variant="block"
-          ariaLabel="Ordem"
+          ariaLabel={t("order")}
           value={order}
           onChange={onOrderChange}
           items={[
-            { value: "DUE_FIRST", label: "Pendentes primeiro" },
-            { value: "SHUFFLE", label: "Misturar", icon: <Shuffle aria-hidden strokeWidth={1.75} /> },
+            { value: "DUE_FIRST", label: t("dueFirst") },
+            { value: "SHUFFLE", label: t("shuffle"), icon: <Shuffle aria-hidden strokeWidth={1.75} /> },
           ]}
         />
       </div>

@@ -1,16 +1,20 @@
 import { isApiError } from "@/lib/api/base";
 import { isSubscriptionRequired } from "@/components/billing/useAccessGate";
+import type { Messages } from "@/i18n/messages";
+
+/** O t("study") do next-intl. */
+export type StudyT = (key: keyof Messages["study"]) => string;
 
 /**
  * Mensagem curta para quando a API não monta a sessão. Sem assinatura ativa devolve null: quem
  * chama mostra o SubscriptionNotice no lugar.
  */
-export function startSessionError(err: unknown): string | null {
+export function startSessionError(err: unknown, t: StudyT): string | null {
   if (isSubscriptionRequired(err)) return null;
   if (isApiError(err)) {
-    if (err.status === 422) return "Nada para estudar nessa seleção agora.";
-    if (err.status === 403) return "Sua assinatura não está ativa. Veja em Perfil e assinatura.";
-    if (err.status === 404) return "Um dos decks não está mais disponível. Recarregue a página.";
+    if (err.status === 422) return t("errorNothing");
+    if (err.status === 403) return t("errorNoAccess");
+    if (err.status === 404) return t("errorGone");
   }
-  return "Não foi possível começar a sessão. Tente de novo.";
+  return t("errorStart");
 }

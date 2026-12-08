@@ -4,27 +4,29 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { House, Layers, Play, User, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 type Item = {
   href: string;
-  label: string;
+  label: "home" | "flashcards" | "study" | "community" | "profile";
   icon: LucideIcon;
   variant?: "icon" | "play";
 };
 
 const items: ReadonlyArray<Item> = [
-  { href: "/inicio", label: "Início", icon: House },
-  { href: "/flashcards", label: "Flashcards", icon: Layers },
-  { href: "/estudar", label: "Estudar", icon: Play, variant: "play" },
-  { href: "/comunidade", label: "Comunidade", icon: Users },
-  { href: "/perfil", label: "Perfil", icon: User },
+  { href: "/inicio", label: "home", icon: House },
+  { href: "/flashcards", label: "flashcards", icon: Layers },
+  { href: "/estudar", label: "study", icon: Play, variant: "play" },
+  { href: "/comunidade", label: "community", icon: Users },
+  { href: "/perfil", label: "profile", icon: User },
 ];
 
 export function BottomNav() {
   const pathname = usePathname();
+  const t = useTranslations("nav");
   return (
     <nav
-      aria-label="Navegação principal"
+      aria-label={t("main")}
       data-sinapse-bottom-nav
       className={cn(
         "md:hidden fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 items-stretch h-bottom-nav px-2",
@@ -58,7 +60,7 @@ export function BottomNav() {
               >
                 <Icon strokeWidth={1.75} />
               </span>
-              {item.label}
+              {t(item.label)}
             </Link>
           );
         }
@@ -84,7 +86,7 @@ export function BottomNav() {
             >
               <Icon strokeWidth={1.75} />
             </span>
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}

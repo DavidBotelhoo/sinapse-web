@@ -7,6 +7,7 @@ import { DeckForm, type DeckFormValues } from "./DeckForm";
 import { useCourseQuery } from "@/lib/api/courses";
 import type { DeckDetail } from "@/lib/api/decks";
 import { isApiError } from "@/lib/api/base";
+import { useTranslations } from "next-intl";
 
 export type DeckEditDialogProps = {
   open: boolean;
@@ -21,6 +22,8 @@ export function DeckEditDialog(props: DeckEditDialogProps) {
 }
 
 function DeckEditDialogBody({ deck, onClose, onSave }: DeckEditDialogProps) {
+  const t = useTranslations("decks");
+  const tCommon = useTranslations("common");
   const course = useCourseQuery();
   const [values, setValues] = useState<DeckFormValues>({
     name: deck.name,
@@ -39,15 +42,15 @@ function DeckEditDialogBody({ deck, onClose, onSave }: DeckEditDialogProps) {
     setTopError(null);
     setNameError(undefined);
     if (!values.name.trim()) {
-      setNameError("Dê um nome ao deck.");
+      setNameError(t("missingName"));
       return;
     }
     if (values.year === null) {
-      setTopError("Escolha o ano do curso.");
+      setTopError(t("missingYear"));
       return;
     }
     if (values.subjectIds.length === 0) {
-      setTopError("Escolha pelo menos uma matéria.");
+      setTopError(t("missingSubjects"));
       return;
     }
     setSaving(true);
@@ -59,7 +62,7 @@ function DeckEditDialogBody({ deck, onClose, onSave }: DeckEditDialogProps) {
       });
       onClose();
     } catch (err) {
-      setTopError(isApiError(err) ? err.message : "Não foi possível salvar.");
+      setTopError(isApiError(err) ? err.message : tCommon("saveError"));
     } finally {
       setSaving(false);
     }
@@ -69,16 +72,16 @@ function DeckEditDialogBody({ deck, onClose, onSave }: DeckEditDialogProps) {
     <Dialog
       open
       onClose={onClose}
-      title="Editar deck"
-      description="Nome, ano e matérias do deck."
+      title={t("editDeckTitle")}
+      description={t("editDeckBody")}
       size="lg"
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={saving}>
-            Cancelar
+            {tCommon("cancel")}
           </Button>
-          <Button variant="primary" onClick={submit} loading={saving} loadingText="Salvando…">
-            Salvar
+          <Button variant="primary" onClick={submit} loading={saving} loadingText={tCommon("saving")}>
+            {tCommon("save")}
           </Button>
         </>
       }

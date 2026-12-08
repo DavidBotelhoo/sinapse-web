@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Check, CreditCard, Crown, TriangleAlert } from "lucide-react";
 import { Tag } from "./Tag";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type PlanStatus = "current" | "available" | "declined" | "none";
 
@@ -37,6 +38,7 @@ export function PlanCard({
   action,
   className,
 }: PlanCardProps) {
+  const t = useTranslations("ui");
   const isCurrent = status === "current" || status === "declined";
   const highlighted = isCurrent || featured;
   return (
@@ -52,7 +54,7 @@ export function PlanCard({
         {/* Com pagamento recusado continua "Seu plano" (tela 27); o aviso vai no warningLine. */}
         {isCurrent ? (
           <Tag tone="accent" icon={<Crown strokeWidth={1.75} />}>
-            Seu plano
+            {t("yourPlan")}
           </Tag>
         ) : badge ? (
           badge

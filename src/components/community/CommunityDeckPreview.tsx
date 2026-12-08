@@ -13,9 +13,10 @@ import { ReportDeckDialog } from "@/components/decks/ReportDeckDialog";
 import { ReportedNotice } from "@/components/decks/ReportedNotice";
 import { SearchField } from "@/components/ui/SearchField";
 import { cardListClass, deckSectionClass } from "@/components/decks/deckSection";
-import { formatRelative, savesLabel } from "@/components/decks/format";
 import { isApiError } from "@/lib/api/base";
 import { useToggleCommunitySave, type CommunityDeckDetail } from "@/lib/api/community";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 const fold = (s: string) =>
   s
@@ -26,6 +27,9 @@ const fold = (s: string) =>
 /** Prévia de um deck da Comunidade antes de salvar (tela 23). */
 export function CommunityDeckPreview({ deck }: { deck: CommunityDeckDetail }) {
   const router = useRouter();
+  const t = useTranslations("community");
+  const tDecks = useTranslations("decks");
+  const f = useFormat();
   const save = useToggleCommunitySave();
   const [q, setQ] = useState("");
   const [showAnswers, setShowAnswers] = useState(true);
@@ -52,14 +56,14 @@ export function CommunityDeckPreview({ deck }: { deck: CommunityDeckDetail }) {
 
   const saveError = save.isError
     ? isApiError(save.error) && save.error.status === 404
-      ? "Este deck não está mais disponível."
-      : "Não foi possível salvar o deck. Tente de novo."
+      ? t("unavailable")
+      : t("saveError")
     : null;
 
   return (
     <div className="flex flex-col gap-7 md:gap-8">
       <DeckHeaderLayout
-        back={{ href: "/comunidade", label: "Comunidade" }}
+        back={{ href: "/comunidade", label: t("title") }}
         year={deck.year}
         subjects={deck.subjects}
         title={deck.name}
@@ -67,19 +71,19 @@ export function CommunityDeckPreview({ deck }: { deck: CommunityDeckDetail }) {
           <>
             <span>
               <Layers aria-hidden strokeWidth={1.75} />
-              {deck.cardCount} cards
+              {f.cards(deck.cardCount)}
             </span>
             <span>
               <Avatar name={owner} src={deck.owner.avatarUrl ?? undefined} size="xs" decorative />
-              por <b>{owner}</b>
+              {tDecks.rich("by", { name: owner, b: (chunks) => <b>{chunks}</b> })}
             </span>
             <span>
               <Bookmark aria-hidden strokeWidth={1.75} />
-              {savesLabel(deck.saveCount + (saved ? 1 : 0))}
+              {f.saves(deck.saveCount + (saved ? 1 : 0))}
             </span>
             <span>
               <Clock aria-hidden strokeWidth={1.75} />
-              Atualizado {formatRelative(deck.contentUpdatedAt)}
+              {tDecks("updated", { when: f.relative(deck.contentUpdatedAt) })}
             </span>
           </>
         }
@@ -96,7 +100,7 @@ export function CommunityDeckPreview({ deck }: { deck: CommunityDeckDetail }) {
               )
             }
           >
-            {saved ? "Salvo" : "Salvar deck"}
+            {saved ? t("saved") : t("saveDeck")}
           </Button>
         }
         side={
@@ -114,20 +118,20 @@ export function CommunityDeckPreview({ deck }: { deck: CommunityDeckDetail }) {
       <div className="flex flex-wrap items-center gap-4 p-5 rounded-lg border border-line bg-surface">
         <Avatar name={owner} src={deck.owner.avatarUrl ?? undefined} decorative />
         <p className="m-0 flex-[1_1_260px] text-ink-muted">
-          <b className="font-semibold text-ink">Deck de {owner}</b>
+          <b className="font-semibold text-ink">{t("deckOf", { name: owner })}</b>
           <br />
-          Ao salvar, ele aparece em Flashcards e entra na sua agenda de revisão. O progresso é só seu.
+          {t("previewInfo")}
         </p>
       </div>
 
       <section aria-labelledby="preview-cards" className={deckSectionClass}>
         <h2 id="preview-cards" className="m-0 font-display font-semibold text-[20px] leading-[26px] text-ink">
-          Cards
+          {tDecks("cardsTitle")}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
-          <SearchField value={q} onChange={setQ} placeholder="Buscar no deck" className="flex-1 min-w-[220px]" />
+          <SearchField value={q} onChange={setQ} placeholder={tDecks("searchInDeck")} className="flex-1 min-w-[220px]" />
           <Chip selected={showAnswers} onClick={() => setShowAnswers((v) => !v)}>
-            Mostrar respostas
+            {tDecks("showAnswers")}
           </Chip>
         </div>
 
@@ -140,16 +144,16 @@ export function CommunityDeckPreview({ deck }: { deck: CommunityDeckDetail }) {
             ))}
           </ol>
         ) : (
-          <p className="m-0 py-6 text-center text-ink-muted">Nenhum card da prévia com essa busca.</p>
+          <p className="m-0 py-6 text-center text-ink-muted">{t("noPreviewMatch")}</p>
         )}
 
         <div className="flex items-center gap-3 px-4 py-[14px] rounded-md bg-surface-2 text-ink">
           <Lock aria-hidden strokeWidth={1.75} className="size-5 shrink-0 text-ink-muted" />
           <p className="m-0 flex-1">
-            Prévia com {deck.previewCards.length} de {deck.cardCount} cards. Salve o deck para ver e estudar todos.
+            {t("previewLocked", { shown: deck.previewCards.length, total: deck.cardCount })}
           </p>
           <Button variant="primary" size="sm" onClick={onSave} disabled={saved}>
-            {saved ? "Salvo" : "Salvar"}
+            {saved ? t("saved") : t("save")}
           </Button>
         </div>
       </section>

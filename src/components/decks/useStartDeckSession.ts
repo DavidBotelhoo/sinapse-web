@@ -6,6 +6,7 @@ import { isApiError } from "@/lib/api/base";
 import { useCreateSession } from "@/lib/api/study";
 import { startSessionError } from "@/components/study/errors";
 import { useAccessGate } from "@/components/billing/useAccessGate";
+import { useTranslations } from "next-intl";
 
 /**
  * "Estudar este deck" / "Estudar agora": monta a sessão do deck e abre a tela de foco. Sem
@@ -17,6 +18,8 @@ export function useStartDeckSession(deckId: string) {
   const gate = useAccessGate();
   const [navigating, startNavigation] = useTransition();
   const [needsSubscription, setNeedsSubscription] = useState(false);
+  const t = useTranslations("decks");
+  const tStudy = useTranslations("study");
 
   function start() {
     if (gate.blocked) return setNeedsSubscription(true);
@@ -31,8 +34,8 @@ export function useStartDeckSession(deckId: string) {
 
   const error = create.isError
     ? isApiError(create.error) && create.error.status === 422
-      ? "Nada para estudar neste deck agora."
-      : startSessionError(create.error)
+      ? t("nothingInDeck")
+      : startSessionError(create.error, tStudy)
     : null;
 
   return { start, starting: create.isPending || (create.isSuccess && navigating), error, needsSubscription };

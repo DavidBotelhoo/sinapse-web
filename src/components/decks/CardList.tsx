@@ -19,6 +19,7 @@ import {
 } from "@/lib/api/cards";
 import { isApiError } from "@/lib/api/base";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type CardListProps = {
   deckId: string;
@@ -28,17 +29,18 @@ export type CardListProps = {
   headerAction?: React.ReactNode;
 };
 
-const TABS: ReadonlyArray<{ value: CardListFilterStatus; label: string; countKey: keyof CardListCounts }> = [
-  { value: "all", label: "Todos", countKey: "all" },
-  { value: "due", label: "Para hoje", countKey: "due" },
-  { value: "new", label: "Novos", countKey: "new" },
-  { value: "mastered", label: "Dominados", countKey: "mastered" },
-];
+const TABS = [
+  { value: "all", label: "tabAll", countKey: "all" },
+  { value: "due", label: "tabDue", countKey: "due" },
+  { value: "new", label: "tabNew", countKey: "new" },
+  { value: "mastered", label: "tabMastered", countKey: "mastered" },
+] as const satisfies ReadonlyArray<{ value: CardListFilterStatus; label: string; countKey: keyof CardListCounts }>;
 
 const editButtonId = (cardId: string) => `card-edit-${cardId}`;
 
 export function CardList({ deckId, canEdit, counts, headerAction }: CardListProps) {
   const [tab, setTab] = useState<CardListFilterStatus>("all");
+  const t = useTranslations("decks");
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
   const [showAnswers, setShowAnswers] = useState(true);
@@ -97,7 +99,7 @@ export function CardList({ deckId, canEdit, counts, headerAction }: CardListProp
       {
         onSuccess: closeEditor,
         onError: (err) => {
-          setTopError(isApiError(err) ? err.message : "Não foi possível salvar.");
+          setTopError(isApiError(err) ? err.message : t("favError"));
         },
       },
     );
@@ -113,7 +115,7 @@ export function CardList({ deckId, canEdit, counts, headerAction }: CardListProp
           setEditingId(null);
         },
         onError: (err) => {
-          setTopError(isApiError(err) ? err.message : "Não foi possível excluir.");
+          setTopError(isApiError(err) ? err.message : t("deleteError"));
         },
       },
     );
@@ -123,29 +125,29 @@ export function CardList({ deckId, canEdit, counts, headerAction }: CardListProp
     <section aria-labelledby="deck-cards" className={deckSectionClass}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="deck-cards" className="m-0 font-display font-semibold text-[20px] leading-[26px] text-ink">
-          Cards
+          {t("cardsTitle")}
         </h2>
         {headerAction}
       </div>
 
       <SegmentedTabs
-        ariaLabel="Filtrar cards"
+        ariaLabel={t("filterCards")}
         value={tab}
         onChange={(v) => {
           setTab(v);
           setEditingId(null);
         }}
-        items={TABS.map((t) => ({
-          value: t.value,
-          label: t.label,
-          count: latestCounts?.[t.countKey] ?? 0,
+        items={TABS.map((tab) => ({
+          value: tab.value,
+          label: t(tab.label),
+          count: latestCounts?.[tab.countKey] ?? 0,
         }))}
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <SearchField value={q} onChange={setQ} placeholder="Buscar no deck" className="flex-1 min-w-[220px]" />
+        <SearchField value={q} onChange={setQ} placeholder={t("searchInDeck")} className="flex-1 min-w-[220px]" />
         <Chip selected={showAnswers} onClick={() => setShowAnswers((v) => !v)}>
-          Mostrar respostas
+          {t("showAnswers")}
         </Chip>
       </div>
 
@@ -159,10 +161,10 @@ export function CardList({ deckId, canEdit, counts, headerAction }: CardListProp
       ) : null}
 
       {query.isLoading ? (
-        <p className="m-0 text-center font-sans text-ink-muted py-8">Carregando cards…</p>
+        <p className="m-0 text-center font-sans text-ink-muted py-8">{t("loadingCards")}</p>
       ) : allCards.length === 0 ? (
         <p className="m-0 text-center font-sans text-ink-muted py-8">
-          {debouncedQ ? "Nenhum card com essa busca." : "Nenhum card nessa aba."}
+          {debouncedQ ? t("noCardsSearch") : t("noCardsTab")}
         </p>
       ) : (
         <ol className={cardListClass}>
@@ -198,7 +200,7 @@ export function CardList({ deckId, canEdit, counts, headerAction }: CardListProp
       {allCards.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 font-sans font-medium text-[13px] leading-[18px] text-ink-muted">
           <span>
-            Mostrando {allCards.length} de {total} cards
+            {t("showingCards", { shown: allCards.length, total })}
           </span>
           {query.hasNextPage ? (
             <Button
@@ -206,9 +208,9 @@ export function CardList({ deckId, canEdit, counts, headerAction }: CardListProp
               size="sm"
               onClick={() => query.fetchNextPage()}
               loading={query.isFetchingNextPage}
-              loadingText="Carregando…"
+              loadingText={t("loadingMore")}
             >
-              Carregar mais
+              {t("loadMore")}
             </Button>
           ) : null}
         </div>
@@ -218,11 +220,9 @@ export function CardList({ deckId, canEdit, counts, headerAction }: CardListProp
         open={Boolean(deletingId)}
         onClose={() => setDeletingId(null)}
         onConfirm={confirmDelete}
-        title="Excluir este card?"
-        description={
-          cardToDelete ? `"${cardToDelete.question}" vai ser removido do deck. Essa ação não dá para desfazer.` : undefined
-        }
-        confirmLabel="Excluir card"
+        title={t("deleteCardTitle")}
+        description={cardToDelete ? t("deleteCardBody", { question: cardToDelete.question }) : undefined}
+        confirmLabel={t("deleteCard")}
         variant="danger"
         loading={del.isPending}
       />

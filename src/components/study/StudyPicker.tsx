@@ -17,7 +17,9 @@ import { SessionPanel } from "./SessionPanel";
 import { SessionOptions } from "./SessionOptions";
 import { MobileSessionBar } from "./MobileSessionBar";
 import { estimateSession } from "./sessionEstimate";
-import { approxMinutes, cardsLabel, plural } from "./format";
+import { approxMinutes } from "./format";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 import { startSessionError } from "./errors";
 import { SubscriptionNotice } from "@/components/billing/SubscriptionNotice";
 import { useAccessGate } from "@/components/billing/useAccessGate";
@@ -40,6 +42,8 @@ export function StudyPicker({ overview }: { overview: StudyOverview }) {
   const custom = useCreateSession();
   // Sem assinatura ativa: aviso no topo e os botões de começar levam para a aba Assinatura.
   const gate = useAccessGate();
+  const t = useTranslations("study");
+  const f = useFormat();
 
   const selected = useMemo(
     () =>
@@ -55,11 +59,11 @@ export function StudyPicker({ overview }: { overview: StudyOverview }) {
     count === 0
       ? null
       : tab === "subjects"
-        ? `${count} ${plural(count, "tema", "temas")}`
-        : `${count} ${plural(count, "deck", "decks")}`;
+        ? t("subjectsCount", { count })
+        : t("decksCount", { count });
   const canStart = count > 0 && estimate.cards > 0;
-  const blockedLabel = count === 0 ? "Escolha o que estudar" : "Nada para estudar aqui";
-  const startLabel = canStart ? `Começar sessão · ${cardsLabel(estimate.cards)}` : blockedLabel;
+  const blockedLabel = count === 0 ? t("chooseWhat") : t("nothingHere");
+  const startLabel = canStart ? t("startWithCards", { cards: f.cards(estimate.cards) }) : blockedLabel;
 
   function go(sessionId: string) {
     startNavigation(() => router.push(`/estudar/sessao/${sessionId}`));
@@ -94,7 +98,7 @@ export function StudyPicker({ overview }: { overview: StudyOverview }) {
   }
 
   const customBusy = custom.isPending || (custom.isSuccess && navigating);
-  const customError = custom.isError ? startSessionError(custom.error) : null;
+  const customError = custom.isError ? startSessionError(custom.error, t) : null;
   const options = (
     <SessionOptions limit={limit} onLimitChange={setLimit} order={order} onOrderChange={setOrder} />
   );
@@ -102,10 +106,10 @@ export function StudyPicker({ overview }: { overview: StudyOverview }) {
   return (
     <div className="grid gap-7 md:gap-8">
       <header className="grid gap-1">
-        <h1 className="m-0 font-display text-title-1 text-ink">Estudar</h1>
+        <h1 className="m-0 font-display text-title-1 text-ink">{t("title")}</h1>
         <p className="m-0 text-ink-muted">
-          Escolha o que revisar agora.
-          <span className="max-md:hidden"> Os cards que vencem hoje entram primeiro.</span>
+          {t("subtitle")}
+          <span className="max-md:hidden">{t("subtitleMore")}</span>
         </p>
       </header>
 
@@ -115,24 +119,24 @@ export function StudyPicker({ overview }: { overview: StudyOverview }) {
         today={overview.today}
         onReview={startToday}
         loading={today.isPending || (today.isSuccess && navigating)}
-        error={today.isError ? startSessionError(today.error) : null}
+        error={today.isError ? startSessionError(today.error, t) : null}
       />
 
       <div className="flex flex-wrap items-start gap-6">
         <section aria-labelledby="st-montar" className="flex-[2_1_560px] min-w-0 flex flex-col gap-4 md:gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3 max-md:flex-col max-md:items-stretch">
             <h2 id="st-montar" className="m-0 font-display font-semibold text-[20px] leading-[26px] text-ink">
-              Monte sua sessão
+              {t("buildTitle")}
             </h2>
             <SegmentedTabs<Tab>
-              ariaLabel="Estudar por"
+              ariaLabel={t("studyBy")}
               variant="block"
               value={tab}
               onChange={setTab}
               className="md:inline-flex md:w-fit"
               items={[
-                { value: "subjects", label: "Por tema", icon: <BookOpen aria-hidden strokeWidth={1.75} /> },
-                { value: "decks", label: "Por deck", icon: <Layers aria-hidden strokeWidth={1.75} /> },
+                { value: "subjects", label: t("bySubject"), icon: <BookOpen aria-hidden strokeWidth={1.75} /> },
+                { value: "decks", label: t("byDeck"), icon: <Layers aria-hidden strokeWidth={1.75} /> },
               ]}
             />
           </div>
@@ -140,7 +144,7 @@ export function StudyPicker({ overview }: { overview: StudyOverview }) {
           {tab === "subjects" ? (
             <div
               role="tabpanel"
-              aria-label="Por tema"
+              aria-label={t("bySubject")}
               className="grid gap-3 grid-cols-2 md:[grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]"
             >
               {overview.subjects.map((s) => (
@@ -159,7 +163,7 @@ export function StudyPicker({ overview }: { overview: StudyOverview }) {
           ) : (
             <ul
               role="tabpanel"
-              aria-label="Por deck"
+              aria-label={t("byDeck")}
               className="m-0 p-0 list-none rounded-lg border border-line bg-surface overflow-hidden [&>li+li]:border-t [&>li+li]:border-line"
             >
               {overview.decks.map((d) => (
@@ -203,9 +207,9 @@ export function StudyPicker({ overview }: { overview: StudyOverview }) {
 
       <MobileSessionBar
         className="md:hidden"
-        summary={selectionLabel ? `${selectionLabel} · ${cardsLabel(estimate.cards)}` : "Nada selecionado"}
+        summary={selectionLabel ? `${selectionLabel} · ${f.cards(estimate.cards)}` : t("nothingSelected")}
         timeLabel={timeLabel}
-        startLabel={canStart ? "Começar sessão" : blockedLabel}
+        startLabel={canStart ? t("start") : blockedLabel}
         canStart={canStart}
         starting={customBusy}
         onStart={startCustom}

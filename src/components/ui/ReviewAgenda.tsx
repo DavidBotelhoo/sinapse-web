@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Tag, CountPill } from "./Tag";
 import { cn } from "@/lib/cn";
+import { useLocale, useTranslations } from "next-intl";
 
 export type ReviewAgendaDay = {
   key: string;
@@ -55,6 +56,8 @@ export function ReviewAgenda({
   className,
 }: ReviewAgendaProps) {
   const [expanded, setExpanded] = useState(false);
+  const t = useTranslations("ui");
+  const locale = useLocale();
   const hiddenOnMobile = expanded ? 0 : Math.max(0, items.length - mobileLimit);
 
   return (
@@ -64,10 +67,10 @@ export function ReviewAgenda({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id={titleId} className="m-0 font-display font-semibold text-[18px] leading-6 text-ink">
-          Agenda de revisão
+          {t("agendaTitle")}
         </h2>
         <Tag tone="brand" className="tabular-nums">
-          {weekTotal.toLocaleString("pt-BR")} na semana
+          {t("weekTotal", { count: weekTotal.toLocaleString(locale) })}
         </Tag>
       </div>
 
@@ -140,7 +143,7 @@ export function ReviewAgenda({
             onClick={() => setExpanded(true)}
             className="md:hidden mt-1 w-full h-control-sm rounded-sm bg-transparent font-sans font-semibold text-[14px] text-ink hover:bg-surface-2 cursor-pointer"
           >
-            Ver todos ({items.length})
+            {t("showAll", { count: items.length })}
           </button>
         ) : null}
       </div>

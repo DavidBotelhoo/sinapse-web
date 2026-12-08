@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { FilterChipList, FilterOptionList, type FilterOption } from "@/components/ui/FilterBar";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 export type FiltersSheetProps = {
   open: boolean;
@@ -35,11 +37,14 @@ function FiltersSheetBody({
 }: FiltersSheetProps) {
   const [draftYears, setDraftYears] = useState<ReadonlyArray<string>>(selectedYears.map(String));
   const [draftSubjects, setDraftSubjects] = useState<ReadonlyArray<string>>(selectedSubjectIds);
+  const t = useTranslations("decks");
+  const tUi = useTranslations("ui");
+  const f = useFormat();
 
   const yearOptions: ReadonlyArray<FilterOption> = years.map((y) => ({
     value: String(y),
-    label: `${y}º ano`,
-    shortLabel: `${y}º`,
+    label: f.year(y),
+    shortLabel: f.yearShort(y),
   }));
   const subjectOptions: ReadonlyArray<FilterOption> = subjects.map((s) => ({ value: s.id, label: s.name }));
 
@@ -55,7 +60,7 @@ function FiltersSheetBody({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Filtros"
+      title={t("filters")}
       sheet
       headerAction={
         <Button
@@ -66,27 +71,27 @@ function FiltersSheetBody({
             setDraftSubjects([]);
           }}
         >
-          Limpar
+          {tUi("clear")}
         </Button>
       }
       footer={
         <Button variant="primary" size="lg" block onClick={apply}>
-          Ver decks
+          {t("seeDecks")}
         </Button>
       }
     >
       <div className="flex flex-col gap-[10px]">
         <p aria-hidden className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-          Ano do curso
+          {t("courseYear")}
         </p>
-        <FilterChipList label="Ano do curso" options={yearOptions} draft={draftYears} toggle={toggleIn(setDraftYears)} />
+        <FilterChipList label={t("courseYear")} options={yearOptions} draft={draftYears} toggle={toggleIn(setDraftYears)} />
       </div>
       <div className="flex flex-col gap-[10px] min-h-0">
         <p aria-hidden className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-          Matéria
+          {t("subject")}
         </p>
         <FilterOptionList
-          label="Matéria"
+          label={t("subject")}
           options={subjectOptions}
           draft={draftSubjects}
           toggle={toggleIn(setDraftSubjects)}

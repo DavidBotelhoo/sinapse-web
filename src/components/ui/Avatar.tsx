@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import Image from "next/image";
 import { Camera, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -76,18 +77,19 @@ export function EditableAvatar({
   size = "xl",
   onPick,
   onRemove,
-  pickLabel = "Trocar foto de perfil",
-  removeLabel = "Remover foto de perfil",
+  pickLabel,
+  removeLabel,
   accept = "image/jpeg,image/png,image/webp",
   className,
 }: EditableAvatarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("ui");
   return (
     <span className={cn("relative inline-block", className)}>
       <Avatar name={name} src={src} size={size} decorative />
       <button
         type="button"
-        aria-label={pickLabel}
+        aria-label={pickLabel ?? t("changeProfilePhoto")}
         onClick={() => inputRef.current?.click()}
         className={cn(
           "absolute right-0 bottom-0 grid place-items-center size-9 rounded-full cursor-pointer",
@@ -99,7 +101,7 @@ export function EditableAvatar({
       {src && onRemove ? (
         <button
           type="button"
-          aria-label={removeLabel}
+          aria-label={removeLabel ?? t("removeProfilePhoto")}
           onClick={onRemove}
           className={cn(
             "absolute left-0 top-0 grid place-items-center size-7 rounded-full cursor-pointer",
