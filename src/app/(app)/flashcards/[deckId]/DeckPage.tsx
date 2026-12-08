@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileUp } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { DeckHeader } from "@/components/decks/DeckHeader";
@@ -10,7 +10,7 @@ import { DeckMenu } from "@/components/decks/DeckMenu";
 import { DeckStats } from "@/components/decks/DeckStats";
 import { CardList } from "@/components/decks/CardList";
 import { DeckEditDialog } from "@/components/decks/DeckEditDialog";
-import { ImportMoreDialog } from "@/components/decks/ImportMoreDialog";
+import { AddCardsDialog } from "@/components/decks/AddCardsDialog";
 import { ReportDeckDialog } from "@/components/decks/ReportDeckDialog";
 import { ReportedNotice } from "@/components/decks/ReportedNotice";
 import { deckIconButtonClass } from "@/components/decks/DeckHeaderLayout";
@@ -134,15 +134,15 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
         canEdit={deck.isMine}
         headerAction={
           deck.isMine ? (
-            // No celular, "Importar mais cards" fica só no menu "…" (tela 19 celular).
+            // No celular, "Adicionar mais cards" fica só no menu "…" (tela 19 celular).
             <div className="hidden md:block">
               <Button
                 variant="secondary"
                 size="sm"
-                iconLeft={<FileUp strokeWidth={1.75} className="size-[18px]" />}
+                iconLeft={<Plus strokeWidth={1.75} className="size-[18px]" />}
                 onClick={() => setImportOpen(true)}
               >
-                {t("importMore")}
+                {t("addMore")}
               </Button>
             </div>
           ) : null
@@ -156,7 +156,7 @@ export function DeckPage({ initialDeck, justSaved = false }: { initialDeck: Deck
         onSave={saveEdit}
       />
 
-      <ImportMoreDialog
+      <AddCardsDialog
         open={importOpen}
         deckId={deck.id}
         onClose={() => setImportOpen(false)}

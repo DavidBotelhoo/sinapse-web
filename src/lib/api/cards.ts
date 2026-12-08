@@ -82,6 +82,45 @@ export function useCreateCard() {
   });
 }
 
+/**
+ * Vários cards escritos à mão ("Adicionar mais cards"). A API cria um por vez; manda em sequência
+ * para manter a ordem e avisa cada card criado em `onCreated`, para quem chamou saber até onde foi
+ * se algum falhar no meio. Atualiza a lista e o deck uma vez só, no fim.
+ */
+export function useCreateCards() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      deckId,
+      cards,
+      onCreated,
+    }: {
+      deckId: string;
+      cards: ReadonlyArray<{ question: string; answer: string }>;
+      onCreated?: (count: number) => void;
+    }) => {
+      let created = 0;
+      try {
+        for (const card of cards) {
+          const { data } = await api.POST("/v1/decks/{id}/cards", {
+            params: { path: { id: deckId } },
+            body: card,
+          });
+          if (!data) throw new Error("criar card vazio");
+          created += 1;
+          onCreated?.(created);
+        }
+      } finally {
+        if (created > 0) {
+          void qc.invalidateQueries({ queryKey: ["cards", deckId] });
+          void qc.invalidateQueries({ queryKey: ["deck", deckId] });
+        }
+      }
+      return { deckId, created };
+    },
+  });
+}
+
 export function useUpdateCard() {
   const qc = useQueryClient();
   return useMutation({
