@@ -57,7 +57,7 @@ export function ImportFileCard({ file, importDetail, onRemove }: ImportFileCardP
         ) : failed ? (
           <Meta tone="warn">
             <CircleAlert aria-hidden strokeWidth={1.75} />
-            {importDetail?.error ?? t("readFailed")}
+            {t("readFailed")}
           </Meta>
         ) : (
           <Meta tone="muted">{t("readyToStart")}</Meta>

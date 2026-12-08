@@ -8,9 +8,9 @@ import { useTranslations } from "next-intl";
 
 /*
  * O prompt (decks.importPrompt, nos três idiomas) pede à IA o arquivo no formato que a importação
- * lê (`sinapse-api`, `PatternPairExtractor`): "P:" abre a pergunta, "R:" abre a resposta, e as
- * linhas de baixo continuam a resposta (viram parágrafos no card). Os marcadores "P:" e "R:" ficam
- * iguais em todos os idiomas, porque são os que a API reconhece. Ao mudar o formato aceito pela
+ * lê (`sinapse-api`, `PatternPairExtractor`): o marcador da pergunta ("P:", "Pregunta:",
+ * "Question:") abre o card, o da resposta ("R:", "Respuesta:", "Answer:") abre a resposta, e as
+ * linhas de baixo continuam a resposta (viram parágrafos no card). Ao mudar o formato aceito pela
  * API, atualize os três textos.
  */
 

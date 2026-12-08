@@ -375,7 +375,7 @@
     "publicHint": "Decks públicos aparecem na Comunidade com seu primeiro nome.",
     "readyWithMissing": "{ready, plural, one {# pronta} other {# prontas}} · {missing, plural, one {# pergunta sem resposta} other {# perguntas sem resposta}}",
     "foundAll": "{count, plural, one {# pergunta com resposta encontrada} other {# perguntas com resposta encontradas}}",
-    "readFailed": "Não foi possível ler o arquivo.",
+    "readFailed": "Não conseguimos ler esse arquivo. Tente outro PDF ou Word.",
     "readyToStart": "Pronto para começar.",
     "noAnswerInFile": "Sem resposta no arquivo",
     "promptIntro": "Mas você pode pedir para a sua IA preferida montar o arquivo certo para o deck. Copie o prompt abaixo e mande junto com o seu resumo.",
