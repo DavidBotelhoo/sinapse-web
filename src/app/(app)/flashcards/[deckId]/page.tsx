@@ -3,6 +3,7 @@ import { createServerClient } from "@/lib/api/serverClient";
 import { isApiError } from "@/lib/api/base";
 import { DeckPage } from "./DeckPage";
 import type { DeckDetail } from "@/lib/api/decks";
+import { getTranslations } from "next-intl/server";
 
 type Props = {
   params: Promise<{ deckId: string }>;
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: Props) {
     const deck = await fetchDeck(deckId);
     return { title: `${deck.name} · Sinapse` };
   } catch {
-    return { title: "Deck · Sinapse" };
+    const t = await getTranslations("decks");
+    return { title: t("metaTitleFallback") };
   }
 }

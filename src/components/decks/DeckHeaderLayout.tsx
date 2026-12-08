@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Tag } from "@/components/ui/Tag";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 export type DeckHeaderLayoutProps = {
   back: { href: string; label: string };
@@ -33,6 +35,8 @@ export function DeckHeaderLayout({
   side,
   className,
 }: DeckHeaderLayoutProps) {
+  const t = useTranslations("decks");
+  const f = useFormat();
   return (
     <header
       className={cn(
@@ -44,7 +48,7 @@ export function DeckHeaderLayout({
     >
       <Link
         href={back.href}
-        aria-label={`Voltar para ${back.label}`}
+        aria-label={t("backTo", { label: back.label })}
         className={cn(
           "[grid-area:back] justify-self-start inline-flex items-center gap-1 rounded-full no-underline",
           "font-sans font-semibold text-[14px] leading-none text-ink md:text-ink-muted hover:bg-surface-2 hover:text-ink",
@@ -60,7 +64,7 @@ export function DeckHeaderLayout({
 
       <div className="[grid-area:info] min-w-0 flex flex-col gap-[10px] max-md:mt-1 md:mr-3">
         <div className="flex flex-wrap gap-[6px]">
-          <Tag>{year}º ano</Tag>
+          <Tag>{f.year(year)}</Tag>
           {subjects.map((s) => (
             <Tag key={s.id} tone="brand">
               {s.name}

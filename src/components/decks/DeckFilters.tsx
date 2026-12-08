@@ -6,6 +6,7 @@ import { FilterBar, FilterTrigger, filterTriggerLabel } from "@/components/ui/Fi
 import { FiltersSheet } from "./FiltersSheet";
 import { SearchField } from "@/components/ui/SearchField";
 import type { DeckFiltersState } from "./useDeckFiltersUrl";
+import { useTranslations } from "next-intl";
 
 export type DeckFiltersProps = {
   state: DeckFiltersState;
@@ -22,6 +23,7 @@ export type DeckFiltersProps = {
  */
 export function DeckFilters({ state, searchPlaceholder, mobileSlot, trailing }: DeckFiltersProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const t = useTranslations("ui");
 
   return (
     <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
@@ -51,7 +53,7 @@ export function DeckFilters({ state, searchPlaceholder, mobileSlot, trailing }: 
         ))}
         {state.filterCount > 0 ? (
           <Button variant="ghost" size="sm" onClick={state.clearFilters} className="shrink-0">
-            Limpar filtros
+            {t("clearFilters")}
           </Button>
         ) : null}
       </div>

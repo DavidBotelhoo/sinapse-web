@@ -6,6 +6,7 @@ import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { cardTextareaClass } from "./CardEditInline";
+import { useTranslations } from "next-intl";
 
 export type CardDraft = {
   key: string;
@@ -54,6 +55,8 @@ export type ManualCardsEditorProps = {
  * "Adicionar outro card" (ou Ctrl/⌘ + Enter) abre mais um no fim e já põe o foco nele.
  */
 export function ManualCardsEditor({ drafts, onChange, disabled }: ManualCardsEditorProps) {
+  const t = useTranslations("decks");
+  const tUi = useTranslations("ui");
   const id = useId();
   // O modal só monta no navegador (portal), então dá para ler o navigator direto.
   const [isMac] = useState(() => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform));
@@ -85,7 +88,7 @@ export function ManualCardsEditor({ drafts, onChange, disabled }: ManualCardsEdi
   return (
     <div className="grid gap-3">
       <ol
-        aria-label="Cards novos"
+        aria-label={t("newCardsList")}
         className="m-0 p-0 list-none grid gap-3 max-h-[min(52dvh,440px)] overflow-y-auto overscroll-contain"
       >
         {drafts.map((draft, index) => {
@@ -104,14 +107,14 @@ export function ManualCardsEditor({ drafts, onChange, disabled }: ManualCardsEdi
             >
               <div className="flex items-center justify-between gap-2 min-h-8">
                 <span className="font-sans font-bold text-[13px] leading-[18px] text-ink-muted tabular-nums">
-                  Card {n}
+                  {t("draftLabel", { n })}
                 </span>
                 {drafts.length > 1 ? (
                   <Button
                     variant="ghost"
                     size="sm"
                     iconOnly
-                    aria-label={`Remover card ${index + 1}`}
+                    aria-label={t("removeDraft", { n: index + 1 })}
                     onClick={() => remove(index)}
                     disabled={disabled}
                     className="-my-1 -mr-2"
@@ -122,7 +125,7 @@ export function ManualCardsEditor({ drafts, onChange, disabled }: ManualCardsEdi
               </div>
               <div className="grid gap-[6px]">
                 <label htmlFor={qId} className="font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-                  Pergunta
+                  {tUi("question")}
                 </label>
                 <textarea
                   id={qId}
@@ -142,7 +145,7 @@ export function ManualCardsEditor({ drafts, onChange, disabled }: ManualCardsEdi
               </div>
               <div className="grid gap-[6px]">
                 <label htmlFor={aId} className="font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-                  Resposta
+                  {tUi("answer")}
                 </label>
                 <textarea
                   id={aId}
@@ -160,7 +163,7 @@ export function ManualCardsEditor({ drafts, onChange, disabled }: ManualCardsEdi
               </div>
               {draft.invalid ? (
                 <p id={errId} className="m-0 font-sans font-medium text-[13px] leading-[18px] text-danger">
-                  Preencha a pergunta e a resposta, ou remova este card.
+                  {t("draftIncomplete")}
                 </p>
               ) : null}
             </li>
@@ -176,10 +179,10 @@ export function ManualCardsEditor({ drafts, onChange, disabled }: ManualCardsEdi
           onClick={add}
           disabled={disabled}
         >
-          Adicionar outro card
+          {t("addAnother")}
         </Button>
         <p className="hidden sm:block m-0 font-sans font-medium text-[13px] leading-[18px] text-ink-faint">
-          {isMac ? "⌘" : "Ctrl"} + Enter adiciona outro card
+          {t("addAnotherShortcut", { key: isMac ? "⌘" : "Ctrl" })}
         </p>
       </div>
     </div>

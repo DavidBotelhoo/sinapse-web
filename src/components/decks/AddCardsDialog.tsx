@@ -23,6 +23,7 @@ import { useCreateCards } from "@/lib/api/cards";
 import { isApiError } from "@/lib/api/base";
 import { SubscriptionNotice } from "@/components/billing/SubscriptionNotice";
 import { useAccessGate } from "@/components/billing/useAccessGate";
+import { useTranslations } from "next-intl";
 
 type Mode = "manual" | "file";
 
@@ -37,16 +38,14 @@ export function AddCardsDialog(props: AddCardsDialogProps) {
   return <AddCardsDialogBody {...props} />;
 }
 
-function cardsLabel(n: number) {
-  return n === 1 ? "1 card" : `${n} cards`;
-}
-
 /**
  * "Adicionar mais cards" no detalhe do deck: escrever quantos cards quiser de uma vez, ou importar
  * outro PDF/Word. Os dois modos ficam montados (só o ativo aparece), então trocar de aba não perde
  * o que foi escrito nem o arquivo escolhido.
  */
 function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
+  const t = useTranslations("decks");
+  const tCommon = useTranslations("common");
   const [mode, setMode] = useState<Mode>("manual");
 
   // Escrever
@@ -111,12 +110,8 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
         const rest = prev.filter((d) => !saved.has(d.key));
         return rest.length > 0 ? rest : [newDraft()];
       });
-      const reason = isApiError(err) ? err.message : "Não foi possível adicionar os cards.";
-      setManualError(
-        done > 0
-          ? `${cardsLabel(done)} ${done === 1 ? "foi adicionado" : "foram adicionados"}. Os outros continuam aqui. ${reason}`
-          : reason,
-      );
+      const reason = isApiError(err) ? err.message : t("addError");
+      setManualError(done > 0 ? t("addPartial", { count: done, reason }) : reason);
     }
   }
 
@@ -129,7 +124,7 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
     } catch (err) {
       setFile(null);
       if (gate.handle(err)) return;
-      setFileError(isApiError(err) ? err.message : "Não foi possível enviar o arquivo.");
+      setFileError(isApiError(err) ? err.message : t("uploadError"));
     }
   }
 
@@ -147,7 +142,7 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
       onClose();
     } catch (err) {
       if (gate.handle(err)) return removeFile();
-      setFileError(isApiError(err) ? err.message : "Não foi possível importar os cards.");
+      setFileError(isApiError(err) ? err.message : t("importError"));
     }
   }
 
@@ -164,13 +159,13 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
     <Dialog
       open
       onClose={softClose}
-      title="Adicionar mais cards"
-      description="Escreva os cards aqui ou importe um PDF ou Word. Os novos vão para o fim do deck."
+      title={t("addMore")}
+      description={t("addMoreBody")}
       size="lg"
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
-            Cancelar
+            {tCommon("cancel")}
           </Button>
           {mode === "manual" ? (
             <Button
@@ -179,10 +174,12 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
               disabled={!manualDirty || busy}
               loading={createCards.isPending}
               loadingText={
-                progress ? `Adicionando ${Math.min(progress.done + 1, progress.total)} de ${progress.total}…` : "Adicionando…"
+                progress
+                  ? t("addingProgress", { current: Math.min(progress.done + 1, progress.total), total: progress.total })
+                  : t("adding")
               }
             >
-              Adicionar {readyCount > 0 ? cardsLabel(readyCount) : "cards"}
+              {t("addCards", { count: readyCount })}
             </Button>
           ) : (
             <Button
@@ -190,9 +187,9 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
               onClick={confirmImport}
               disabled={!ready || gate.blocked || busy}
               loading={appendImport.isPending}
-              loadingText="Importando…"
+              loadingText={t("importing")}
             >
-              Importar {importCount > 0 ? cardsLabel(importCount) : "cards"}
+              {t("importCards", { count: importCount })}
             </Button>
           )}
         </>
@@ -202,10 +199,10 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
         value={mode}
         onChange={setMode}
         variant="block"
-        ariaLabel="Como adicionar"
+        ariaLabel={t("addHow")}
         items={[
-          { value: "manual", label: "Escrever", icon: <PenLine strokeWidth={1.75} /> },
-          { value: "file", label: "Importar arquivo", icon: <FileUp strokeWidth={1.75} /> },
+          { value: "manual", label: t("addModeWrite"), icon: <PenLine strokeWidth={1.75} /> },
+          { value: "file", label: t("addModeFile"), icon: <FileUp strokeWidth={1.75} /> },
         ]}
       />
 
@@ -218,13 +215,13 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
         </p>
       ) : null}
 
-      <div role="tabpanel" aria-label="Escrever" hidden={mode !== "manual"}>
+      <div role="tabpanel" aria-label={t("addModeWrite")} hidden={mode !== "manual"}>
         <ManualCardsEditor drafts={drafts} onChange={setDrafts} disabled={busy} />
       </div>
 
-      <div role="tabpanel" aria-label="Importar arquivo" hidden={mode !== "file"} className="grid gap-4">
+      <div role="tabpanel" aria-label={t("addModeFile")} hidden={mode !== "file"} className="grid gap-4">
         {gate.blocked ? (
-          <SubscriptionNotice what="importar arquivos" />
+          <SubscriptionNotice what="import" />
         ) : !file ? (
           <FileDrop state={dropState} onFile={onPickFile} />
         ) : (
@@ -234,7 +231,7 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
         {ready && importDetail && importDetail.pairs.length > 0 ? (
           <div className="grid gap-2 max-h-[280px] overflow-y-auto border-t border-line pt-3">
             <p className="m-0 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-              Prévia dos novos cards
+              {t("newCardsPreview")}
             </p>
             <ImportPreviewList pairs={importDetail.pairs} limit={10} />
           </div>

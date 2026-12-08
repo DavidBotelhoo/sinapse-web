@@ -9,6 +9,8 @@ import { ProgressBar } from "@/components/ui/StatCard";
 import { StatusPill } from "./StatusPill";
 import type { DeckListItem } from "@/lib/api/decks";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 export type DeckGridCardProps = {
   deck: DeckListItem;
@@ -25,6 +27,8 @@ const base =
   "transition-[transform,box-shadow] duration-(--dur-base) ease-out";
 
 export function DeckGridCard({ deck, onToggleFavorite, className }: DeckGridCardProps) {
+  const t = useTranslations("decks");
+  const f = useFormat();
   const shownSubjects = deck.subjects.slice(0, 3);
   const overflow = deck.subjects.length - shownSubjects.length;
 
@@ -34,13 +38,13 @@ export function DeckGridCard({ deck, onToggleFavorite, className }: DeckGridCard
     onToggleFavorite(deck.id, !deck.isFavorite);
   }
 
-  const favLabel = deck.isFavorite ? "Tirar dos favoritos" : "Favoritar";
+  const favLabel = deck.isFavorite ? t("unfavorite") : t("favorite");
 
   return (
     <article className={cn(base, stack, className)}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap gap-[6px]">
-          <Tag>{formatYear(deck.year)}</Tag>
+          <Tag>{f.year(deck.year)}</Tag>
           {shownSubjects.map((s) => (
             <Tag key={s.id} tone="brand">
               {s.name}
@@ -72,38 +76,37 @@ export function DeckGridCard({ deck, onToggleFavorite, className }: DeckGridCard
       <div className="flex flex-wrap gap-x-3 gap-y-1 font-sans font-medium text-[13px] leading-[18px] text-ink-muted [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1 [&_svg]:size-[15px]">
         <span>
           <Layers aria-hidden strokeWidth={1.75} />
-          {deck.cardCount} cards
+          {f.cards(deck.cardCount)}
         </span>
         {deck.isMine && deck.visibility === "PRIVATE" ? (
           <span>
             <Lock aria-hidden strokeWidth={1.75} />
-            Privado
+            {t("private")}
           </span>
         ) : null}
         {deck.isMine && deck.visibility === "PUBLIC" ? (
           <span>
             <Globe aria-hidden strokeWidth={1.75} />
-            Público
+            {t("public")}
           </span>
         ) : null}
         {!deck.isMine && deck.owner ? (
           <span>
             <Avatar name={deck.owner.firstName} src={deck.owner.avatarUrl ?? undefined} size="xs" decorative />
-            por <b className="text-ink font-semibold ml-[2px]">{deck.owner.firstName}</b>
+            {t.rich("by", {
+              name: deck.owner.firstName,
+              b: (chunks) => <b className="text-ink font-semibold ml-[2px]">{chunks}</b>,
+            })}
           </span>
         ) : null}
       </div>
       <div className="flex items-center justify-between gap-2 mt-1">
         <StatusPill kind="deck" dueToday={deck.dueToday} overdue={deck.overdue} />
         <span className="font-sans font-semibold text-[12px] leading-4 text-ink-muted tabular-nums">
-          {deck.masteryPct}% dominado
+          {t("masteredPct", { pct: deck.masteryPct })}
         </span>
       </div>
-      <ProgressBar value={deck.masteryPct} label="Domínio" />
+      <ProgressBar value={deck.masteryPct} label={t("mastery")} />
     </article>
   );
-}
-
-function formatYear(year: number) {
-  return `${year}º ano`;
 }

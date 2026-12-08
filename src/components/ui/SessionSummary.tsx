@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Flame } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 const CIRC = 326.7;
 
@@ -29,7 +31,7 @@ export type SessionSummaryProps = {
 export function SessionSummary({
   hitRate,
   counts,
-  title = "Sessão concluída",
+  title,
   subtitle,
   totalTime,
   avgPerCard,
@@ -40,6 +42,8 @@ export function SessionSummary({
   mobileFullScreen,
   className,
 }: SessionSummaryProps) {
+  const t = useTranslations("ui");
+  const f = useFormat();
   const pct = Math.max(0, Math.min(100, Math.round(hitRate)));
   const dasharray = `${((pct / 100) * CIRC).toFixed(1)} ${CIRC}`;
   const total = counts.again + counts.hard + counts.easy;
@@ -79,7 +83,7 @@ export function SessionSummary({
         </div>
         <div>
           <h2 id="sn-sum-title" className="m-0 mb-1 font-display text-title-1 text-ink">
-            {title}
+            {title ?? t("sessionDone")}
           </h2>
           {subtitle ? <p className="m-0 text-ink-muted">{subtitle}</p> : null}
         </div>
@@ -99,18 +103,18 @@ export function SessionSummary({
             ) : null}
           </div>
           <ul className="grid grid-cols-3 gap-2 m-0 p-0 list-none">
-            <LegendItem dotClass="bg-again" label="Errei" value={counts.again} />
-            <LegendItem dotClass="bg-hard" label="Difícil" value={counts.hard} />
-            <LegendItem dotClass="bg-easy" label="Fácil" value={counts.easy} />
+            <LegendItem dotClass="bg-again" label={t("again")} value={counts.again} />
+            <LegendItem dotClass="bg-hard" label={t("hard")} value={counts.hard} />
+            <LegendItem dotClass="bg-easy" label={t("easy")} value={counts.easy} />
           </ul>
         </div>
       ) : null}
 
       <dl className="grid grid-cols-3 gap-3 m-0">
-        <Fact term="Tempo" value={totalTime} />
-        <Fact term="Por card" value={avgPerCard} />
+        <Fact term={t("time")} value={totalTime} />
+        <Fact term={t("perCard")} value={avgPerCard} />
         <Fact
-          term="Streak"
+          term={t("streak")}
           value={
             <span
               className={cn(
@@ -121,7 +125,7 @@ export function SessionSummary({
               {streak.increased ? (
                 <Flame aria-hidden strokeWidth={1.75} className="size-[18px]" />
               ) : null}
-              {streak.days} {streak.days === 1 ? "dia" : "dias"}
+              {f.num(streak.days)} {f.daysUnit(streak.days)}
             </span>
           }
         />

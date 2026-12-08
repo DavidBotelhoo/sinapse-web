@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useTodayCount } from "@/lib/api/stats";
 import { useCurrentUser, usePersistTheme } from "./MeProvider";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 type Item = {
   href: string;
@@ -19,20 +20,21 @@ type Item = {
 
 export function Sidebar({ initialTodayCount }: { initialTodayCount?: number }) {
   const pathname = usePathname();
+  const t = useTranslations("nav");
   const user = useCurrentUser();
   const persistTheme = usePersistTheme();
   const { data: todayCount = 0 } = useTodayCount(initialTodayCount);
 
   const items: ReadonlyArray<Item> = [
-    { href: "/inicio", label: "Início", icon: House },
-    { href: "/estudar", label: "Estudar", icon: Play, count: todayCount > 0 ? todayCount : undefined },
-    { href: "/flashcards", label: "Flashcards", icon: Layers },
-    { href: "/comunidade", label: "Comunidade", icon: Users },
+    { href: "/inicio", label: t("home"), icon: House },
+    { href: "/estudar", label: t("study"), icon: Play, count: todayCount > 0 ? todayCount : undefined },
+    { href: "/flashcards", label: t("flashcards"), icon: Layers },
+    { href: "/comunidade", label: t("community"), icon: Users },
   ];
 
   return (
     <aside
-      aria-label="Navegação principal"
+      aria-label={t("main")}
       className={cn(
         "hidden md:flex sticky top-0 flex-col gap-8 h-dvh w-sidebar py-6 px-4",
         "border-r border-line bg-surface",
@@ -98,7 +100,7 @@ export function Sidebar({ initialTodayCount }: { initialTodayCount?: number }) {
               {user.firstName} {user.lastName}
             </span>
             <span className="font-sans font-medium text-[12px] leading-4 text-ink-muted">
-              Perfil e assinatura
+              {t("profileAndBilling")}
             </span>
           </div>
           <Settings aria-hidden strokeWidth={1.75} />

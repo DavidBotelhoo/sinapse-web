@@ -1,29 +1,33 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { TextField } from "@/components/ui/TextField";
 import { isApiError } from "@/lib/api/base";
 import { useChangePassword } from "@/lib/api/useMe";
+import type { ValidationT } from "@/components/auth/schemas";
 
-const schema = z
-  .object({
-    currentPassword: z.string().min(1, "Digite sua senha atual."),
-    newPassword: z.string().min(8, "Use pelo menos 8 caracteres.").max(100, "Senha muito longa."),
-    confirm: z.string().min(1, "Repita a nova senha."),
-  })
-  .refine((v) => v.newPassword === v.confirm, { path: ["confirm"], message: "As senhas não são iguais." })
-  .refine((v) => v.newPassword !== v.currentPassword, {
-    path: ["newPassword"],
-    message: "Escolha uma senha diferente da atual.",
-  });
+function makeSchema(t: ValidationT) {
+  return z
+    .object({
+      currentPassword: z.string().min(1, t("currentPasswordRequired")),
+      newPassword: z.string().min(8, t("passwordMin")).max(100, t("passwordMax")),
+      confirm: z.string().min(1, t("confirmRequired")),
+    })
+    .refine((v) => v.newPassword === v.confirm, { path: ["confirm"], message: t("passwordsDiffer") })
+    .refine((v) => v.newPassword !== v.currentPassword, {
+      path: ["newPassword"],
+      message: t("sameAsCurrent"),
+    });
+}
 
-type Values = z.infer<typeof schema>;
+type Values = z.infer<ReturnType<typeof makeSchema>>;
 
 export type ChangePasswordDialogProps = {
   open: boolean;
@@ -40,6 +44,9 @@ export function ChangePasswordDialog(props: ChangePasswordDialogProps) {
 function Body({ open, onClose, onChanged }: ChangePasswordDialogProps) {
   const formId = useId();
   const change = useChangePassword();
+  const t = useTranslations();
+  const tv = useTranslations("validation");
+  const schema = useMemo(() => makeSchema(tv), [tv]);
   const {
     register,
     handleSubmit,
@@ -57,13 +64,13 @@ function Body({ open, onClose, onChanged }: ChangePasswordDialogProps) {
         },
         onError: (err) => {
           if (isApiError(err) && err.code === "CURRENT_PASSWORD_WRONG") {
-            setError("currentPassword", { message: "A senha atual não confere." });
+            setError("currentPassword", { message: t("profile.currentPasswordWrong") });
           } else if (isApiError(err) && err.code === "NEW_PASSWORD_SAME_AS_CURRENT") {
-            setError("newPassword", { message: "Escolha uma senha diferente da atual." });
+            setError("newPassword", { message: t("validation.sameAsCurrent") });
           } else if (isApiError(err) && err.fields.newPassword) {
-            setError("newPassword", { message: "Use pelo menos 8 caracteres." });
+            setError("newPassword", { message: t("validation.passwordMin") });
           } else {
-            setError("root", { message: "Não foi possível trocar a senha. Tente de novo." });
+            setError("root", { message: t("profile.changePasswordFailed") });
           }
         },
       },
@@ -76,23 +83,23 @@ function Body({ open, onClose, onChanged }: ChangePasswordDialogProps) {
     <Dialog
       open={open}
       onClose={onClose}
-      title="Trocar senha"
+      title={t("profile.changePassword")}
       size="form"
-      description="Depois de salvar, você continua conectado neste aparelho."
+      description={t("profile.changePasswordDescription")}
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={change.isPending}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
-          <Button type="submit" form={formId} variant="primary" loading={change.isPending} loadingText="Salvando">
-            Salvar nova senha
+          <Button type="submit" form={formId} variant="primary" loading={change.isPending} loadingText={t("common.saving")}>
+            {t("profile.saveNewPassword")}
           </Button>
         </>
       }
     >
       <form id={formId} onSubmit={submit} noValidate className="grid gap-4">
         <TextField
-          label="Senha atual"
+          label={t("fields.currentPassword")}
           type="password"
           autoComplete="current-password"
           leftIcon={lock}
@@ -100,17 +107,17 @@ function Body({ open, onClose, onChanged }: ChangePasswordDialogProps) {
           {...register("currentPassword")}
         />
         <TextField
-          label="Nova senha"
+          label={t("fields.newPassword")}
           type="password"
           autoComplete="new-password"
-          placeholder="Mínimo de 8 caracteres"
+          placeholder={t("fields.passwordHintPlaceholder")}
           leftIcon={lock}
-          hint="Mínimo de 8 caracteres."
+          hint={t("fields.passwordHint")}
           error={errors.newPassword?.message}
           {...register("newPassword")}
         />
         <TextField
-          label="Repita a nova senha"
+          label={t("fields.repeatNewPassword")}
           type="password"
           autoComplete="new-password"
           leftIcon={lock}

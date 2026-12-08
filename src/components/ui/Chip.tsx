@@ -3,6 +3,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type ChipProps = {
   selected?: boolean;
@@ -38,6 +39,7 @@ export type RemovableChipProps = {
 };
 
 export function RemovableChip({ children, onRemove, removeLabel, className }: RemovableChipProps) {
+  const t = useTranslations("ui");
   return (
     <span
       className={cn(
@@ -49,7 +51,7 @@ export function RemovableChip({ children, onRemove, removeLabel, className }: Re
       {children}
       <button
         type="button"
-        aria-label={removeLabel ?? "Remover filtro"}
+        aria-label={removeLabel ?? t("clear")}
         onClick={onRemove}
         className="grid place-items-center size-6 rounded-full bg-transparent text-current cursor-pointer hover:bg-surface [&_svg]:size-[14px]"
       >

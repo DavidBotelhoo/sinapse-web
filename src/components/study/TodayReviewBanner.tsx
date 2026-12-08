@@ -3,7 +3,9 @@
 import { Flame, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { StudyToday } from "@/lib/api/study";
-import { cardsLabel, num, plural } from "./format";
+import { useTranslations } from "next-intl";
+import { useFormat, type Format } from "@/i18n/format";
+import type { Messages } from "@/i18n/messages";
 
 export type TodayReviewBannerProps = {
   today: StudyToday;
@@ -13,22 +15,27 @@ export type TodayReviewBannerProps = {
 };
 
 /** "32 cards vencem hoje em 3 decks, cerca de 20 minutos. 5 estão atrasados." */
-export function todaySentence(today: StudyToday) {
+type StudyT = (key: keyof Messages["study"], values?: Record<string, string | number>) => string;
+
+export function todaySentence(today: StudyToday, t: StudyT, f: Format) {
   const total = today.dueToday + today.overdue;
-  if (total === 0) return "Nada vence hoje. Você está em dia.";
-  const verb = plural(total, "vence", "vencem");
-  const decks = `${num(today.deckCount)} ${plural(today.deckCount, "deck", "decks")}`;
+  if (total === 0) return t("todayNothing");
   const minutes = Math.max(1, today.estimatedMinutes);
-  let text = `${cardsLabel(total)} ${verb} hoje em ${decks}, cerca de ${num(minutes)} ${plural(minutes, "minuto", "minutos")}.`;
-  if (today.overdue > 0) {
-    text += ` ${num(today.overdue)} ${plural(today.overdue, "está atrasado", "estão atrasados")}.`;
-  }
+  let text = t("todaySentence", {
+    cards: f.cards(total),
+    total,
+    decks: t("decksCount", { count: today.deckCount }),
+    minutes,
+  });
+  if (today.overdue > 0) text += t("todayOverdue", { count: today.overdue });
   return text;
 }
 
 /** Atalho "Revisão de hoje" no topo de /estudar (st-hero). */
 export function TodayReviewBanner({ today, onReview, loading, error }: TodayReviewBannerProps) {
   const total = today.dueToday + today.overdue;
+  const t = useTranslations("study");
+  const f = useFormat();
   return (
     <section
       aria-labelledby="st-hoje"
@@ -42,9 +49,9 @@ export function TodayReviewBanner({ today, onReview, loading, error }: TodayRevi
       </span>
       <div className="flex-[1_1_260px] min-w-0">
         <h2 id="st-hoje" className="m-0 font-display font-bold text-[22px] leading-7">
-          Revisão de hoje
+          {t("todayTitle")}
         </h2>
-        <p className="m-0 mt-[2px] opacity-85">{todaySentence(today)}</p>
+        <p className="m-0 mt-[2px] opacity-85">{todaySentence(today, t, f)}</p>
         {error ? (
           <p role="alert" className="m-0 mt-2 font-semibold">
             {error}
@@ -57,11 +64,11 @@ export function TodayReviewBanner({ today, onReview, loading, error }: TodayRevi
           size="lg"
           onClick={onReview}
           loading={loading}
-          loadingText="Montando a sessão"
+          loadingText={t("buildingSession")}
           iconLeft={<Play aria-hidden strokeWidth={1.75} className="size-5" />}
           className="max-md:w-full"
         >
-          Revisar agora
+          {t("reviewNow")}
         </Button>
       ) : null}
     </section>

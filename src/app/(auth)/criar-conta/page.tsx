@@ -1,10 +1,12 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthPanel } from "@/components/auth/AuthPanel";
+import { getTranslations } from "next-intl/server";
 
-export const metadata = {
-  title: "Criar conta · Sinapse",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("metadata");
+  return { title: t("signUp") };
+}
 
 export default async function CriarContaPage() {
   const store = await cookies();

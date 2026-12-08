@@ -24,7 +24,10 @@ import {
 import { FocusBar, StudyProgress } from "./FocusBar";
 import { ShortcutHint } from "./ShortcutHint";
 import { ToReviewList } from "./ToReviewList";
-import { cardsLabel, clockLabel, durationLabel, joinList, plural } from "./format";
+import { clockLabel, durationLabel } from "./format";
+import { useTranslations } from "next-intl";
+import { useFormat, type Format } from "@/i18n/format";
+import type { Messages } from "@/i18n/messages";
 import { startSessionError } from "./errors";
 import { SubscriptionNotice } from "@/components/billing/SubscriptionNotice";
 import { isSubscriptionRequired, useAccessGate } from "@/components/billing/useAccessGate";
@@ -38,14 +41,16 @@ type Phase = "study" | "finishing" | "summary" | "error" | "blocked";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-function subjectsLabel(subjects: ReadonlyArray<{ name: string }>) {
+type StudyT = (key: keyof Messages["study"], values?: Record<string, string | number>) => string;
+
+function subjectsLabel(subjects: ReadonlyArray<{ name: string }>, t: StudyT, f: Format) {
   const names = subjects.map((s) => s.name);
-  if (names.length <= 3) return joinList(names);
-  return `${names.slice(0, 2).join(", ")} e mais ${names.length - 2}`;
+  if (names.length <= 3) return f.list(names);
+  return t("andMore", { list: names.slice(0, 2).join(", "), count: names.length - 2 });
 }
 
-function cardMeta(card: { year: number; subjects: ReadonlyArray<{ name: string }> }) {
-  return [card.subjects.map((s) => s.name).slice(0, 2).join(", "), `${card.year}º ano`]
+function cardMeta(card: { year: number; subjects: ReadonlyArray<{ name: string }> }, f: Format) {
+  return [card.subjects.map((s) => s.name).slice(0, 2).join(", "), f.year(card.year)]
     .filter(Boolean)
     .join(" · ");
 }
@@ -60,6 +65,8 @@ export function StudySession({ session }: { session: Session }) {
   const lostAccess = useRef(false);
   const [askedWithoutAccess, setAskedWithoutAccess] = useState(false);
   const now = useNow();
+  const t = useTranslations("study");
+  const f = useFormat();
 
   // A fila desta tela: os cards que ainda não foram avaliados (recarregar continua de onde parou).
   const [reviewedIds, setReviewedIds] = useState<ReadonlyArray<string>>(session.reviewedCardIds);
@@ -85,8 +92,8 @@ export function StudySession({ session }: { session: Session }) {
   const touched = useRef(false);
 
   const card = phase === "study" ? queue[index] : undefined;
-  const title = session.mode === "today" ? "Revisão de hoje" : "Sessão de estudo";
-  const subtitle = [subjectsLabel(session.subjects), cardsLabel(session.total)].filter(Boolean).join(" · ");
+  const title = session.mode === "today" ? t("sessionToday") : t("sessionCustom");
+  const subtitle = [subjectsLabel(session.subjects, t, f), f.cards(session.total)].filter(Boolean).join(" · ");
 
   const goLogin = useCallback(() => {
     router.push(`/entrar?next=${encodeURIComponent(`/estudar/sessao/${session.sessionId}`)}`);
@@ -127,9 +134,7 @@ export function StudySession({ session }: { session: Session }) {
     for (const body of retry) await send(body);
     if (failed.current.length > 0) {
       const n = failed.current.length;
-      setErrorText(
-        `${n} ${plural(n, "avaliação não foi salva", "avaliações não foram salvas")}. Confira a conexão e tente de novo.`,
-      );
+      setErrorText(t("unsaved", { count: n }));
       setPhase("error");
       return;
     }
@@ -140,10 +145,10 @@ export function StudySession({ session }: { session: Session }) {
       invalidate();
     } catch (err) {
       if (isApiError(err) && err.status === 401) return goLogin();
-      setErrorText("Não foi possível fechar a sessão. Tente de novo.");
+      setErrorText(t("closeFailed"));
       setPhase("error");
     }
-  }, [send, session.sessionId, invalidate, goLogin]);
+  }, [send, session.sessionId, invalidate, goLogin, t]);
 
   // Ao abrir a tela (uma vez):
   // - sessão já encerrada ou sem cards pendentes: o finish pode ser chamado de novo e devolve o resumo;
@@ -292,7 +297,7 @@ export function StudySession({ session }: { session: Session }) {
                 autoFocus
                 question={card.question}
                 answer={card.answer}
-                subject={cardMeta(card)}
+                subject={cardMeta(card, f)}
                 flipped={flipped}
                 onFlip={flip}
                 innerClassName="min-h-[min(520px,calc(100dvh-200px))] md:min-h-[380px]"
@@ -308,9 +313,9 @@ export function StudySession({ session }: { session: Session }) {
                   <RatingButtons onRate={rate} />
                 ) : (
                   <Button variant="primary" size="lg" block onClick={flip} aria-keyshortcuts="Space">
-                    Mostrar resposta
+                    {t("showAnswer")}
                     <span className="max-md:hidden inline-flex">
-                      <Kbd>Espaço</Kbd>
+                      <Kbd>{t("spaceKey")}</Kbd>
                     </span>
                   </Button>
                 )}
@@ -325,7 +330,7 @@ export function StudySession({ session }: { session: Session }) {
       {phase === "finishing" ? (
         <main className="flex-1 grid place-items-center p-8">
           <p role="status" className="m-0 text-ink-muted">
-            Fechando a sessão…
+            {t("closing")}
           </p>
         </main>
       ) : null}
@@ -337,7 +342,7 @@ export function StudySession({ session }: { session: Session }) {
               {errorText}
             </p>
             <Button variant="primary" onClick={retryFinish}>
-              Tentar de novo
+              {t("tryAgain")}
             </Button>
           </div>
         </main>
@@ -346,10 +351,10 @@ export function StudySession({ session }: { session: Session }) {
       {phase === "blocked" ? (
         <main className="flex-1 grid place-items-center p-4 md:p-8">
           <div className="grid gap-4 w-full max-w-[560px]">
-            <SubscriptionNotice what="estudar" />
-            <p className="m-0 text-center text-ink-muted">As avaliações anteriores ficaram salvas.</p>
+            <SubscriptionNotice what="study" />
+            <p className="m-0 text-center text-ink-muted">{t("previousSaved")}</p>
             <Button variant="secondary" className="justify-self-center" onClick={closeWithoutAccess}>
-              Ver o resumo
+              {t("seeSummary")}
             </Button>
           </div>
         </main>
@@ -366,7 +371,7 @@ export function StudySession({ session }: { session: Session }) {
               mobileFullScreen
               hitRate={summary.accuracyPct ?? 0}
               counts={{ again: summary.counts.again, hard: summary.counts.hard, easy: summary.counts.good }}
-              subtitle={summarySubtitle(summary)}
+              subtitle={summarySubtitle(summary, t, f)}
               totalTime={durationLabel(summary.totalDurationMs)}
               avgPerCard={summary.avgDurationMs === null ? "–" : durationLabel(summary.avgDurationMs)}
               streak={summary.streak}
@@ -375,29 +380,29 @@ export function StudySession({ session }: { session: Session }) {
                   variant="primary"
                   onClick={studyAgain}
                   loading={repeat.isPending || (repeat.isSuccess && navigating)}
-                  loadingText="Montando a sessão"
+                  loadingText={t("buildingSession")}
                   iconLeft={<RotateCcw aria-hidden strokeWidth={1.75} className="size-5" />}
                 >
-                  Estudar novamente
+                  {t("studyAgain")}
                 </Button>
               }
               secondaryAction={
                 <ButtonLink href="/estudar" variant="secondary">
-                  Escolher novos temas
+                  {t("chooseNew")}
                 </ButtonLink>
               }
             />
-            {askedWithoutAccess ? <SubscriptionNotice what="estudar" /> : null}
-            {repeat.isError && startSessionError(repeat.error) ? (
+            {askedWithoutAccess ? <SubscriptionNotice what="study" /> : null}
+            {repeat.isError && startSessionError(repeat.error, t) ? (
               <p role="alert" className="m-0 text-center font-semibold text-[13px] leading-[18px] text-danger">
-                {startSessionError(repeat.error)}
+                {startSessionError(repeat.error, t)}
               </p>
             ) : null}
             <ToReviewList
               items={summary.toReview.map((c) => ({
                 id: c.id,
                 question: c.question,
-                meta: cardMeta(c),
+                meta: cardMeta(c, f),
                 due: c.due,
               }))}
             />
@@ -407,7 +412,7 @@ export function StudySession({ session }: { session: Session }) {
               className="self-center max-md:hidden"
               iconLeft={<ArrowLeft aria-hidden strokeWidth={1.75} />}
             >
-              Voltar ao início
+              {t("backHome")}
             </ButtonLink>
           </div>
         </main>
@@ -416,11 +421,11 @@ export function StudySession({ session }: { session: Session }) {
   );
 }
 
-function summarySubtitle(s: Summary) {
-  if (s.reviewed === 0) return "Nenhum card avaliado nesta sessão.";
+function summarySubtitle(s: Summary, t: StudyT, f: Format) {
+  if (s.reviewed === 0) return t("summaryNone");
   const right = s.counts.hard + s.counts.good;
-  if ((s.accuracyPct ?? 0) >= 90) return `Mandou bem: ${right} de ${s.reviewed} de primeira.`;
+  if ((s.accuracyPct ?? 0) >= 90) return t("summaryGreat", { right: f.num(right), reviewed: f.num(s.reviewed) });
   const minutes = Math.max(1, Math.round(s.totalDurationMs / 60_000));
-  const subjects = s.subjects.length > 0 ? ` de ${subjectsLabel(s.subjects)}` : "";
-  return `${cardsLabel(s.reviewed)}${subjects} em ${minutes} ${plural(minutes, "minuto", "minutos")}.`;
+  const subjects = s.subjects.length > 0 ? t("summarySubjects", { list: subjectsLabel(s.subjects, t, f) }) : "";
+  return t("summaryDone", { cards: f.cards(s.reviewed), subjects, minutes });
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Camera, Lock, Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { EditableAvatar } from "@/components/ui/Avatar";
 import { TextField } from "@/components/ui/TextField";
@@ -13,13 +14,16 @@ import { isApiError } from "@/lib/api/base";
 import { useUpdateMe } from "@/lib/api/useMe";
 import { ProfileCard, ProfileStatus } from "./ProfileCard";
 import { useAvatarActions } from "./useAvatarActions";
+import type { ValidationT } from "@/components/auth/schemas";
 
-const schema = z.object({
-  firstName: z.string().trim().min(1, "Digite seu nome.").max(80, "Use no máximo 80 caracteres."),
-  lastName: z.string().trim().min(1, "Digite seu sobrenome.").max(120, "Use no máximo 120 caracteres."),
-});
+function makeSchema(t: ValidationT) {
+  return z.object({
+    firstName: z.string().trim().min(1, t("firstNameRequired")).max(80, t("maxChars", { max: 80 })),
+    lastName: z.string().trim().min(1, t("lastNameRequired")).max(120, t("maxChars", { max: 120 })),
+  });
+}
 
-type Values = z.infer<typeof schema>;
+type Values = z.infer<ReturnType<typeof makeSchema>>;
 
 /** "Foto e nome" (desktop) / "Seus dados" (celular): foto, nome, sobrenome e email só leitura. */
 export function AccountForm() {
@@ -27,6 +31,9 @@ export function AccountForm() {
   const update = useUpdateMe();
   const avatar = useAvatarActions();
   const [saved, setSaved] = useState(false);
+  const t = useTranslations();
+  const tv = useTranslations("validation");
+  const schema = useMemo(() => makeSchema(tv), [tv]);
   const fullName = `${me.firstName} ${me.lastName}`;
 
   const {
@@ -50,9 +57,9 @@ export function AccountForm() {
         setSaved(true);
       },
       onError: (err) => {
-        if (isApiError(err) && err.fields.firstName) setError("firstName", { message: "Confira o nome." });
-        else if (isApiError(err) && err.fields.lastName) setError("lastName", { message: "Confira o sobrenome." });
-        else setError("root", { message: "Não foi possível salvar. Tente de novo." });
+        if (isApiError(err) && err.fields.firstName) setError("firstName", { message: t("profile.checkFirstName") });
+        else if (isApiError(err) && err.fields.lastName) setError("lastName", { message: t("profile.checkLastName") });
+        else setError("root", { message: t("profile.saveFailed") });
       },
     });
   });
@@ -62,11 +69,11 @@ export function AccountForm() {
       titleId="pf-dados"
       title={
         <>
-          <span className="max-md:hidden">Foto e nome</span>
-          <span className="md:hidden">Seus dados</span>
+          <span className="max-md:hidden">{t("profile.photoAndName")}</span>
+          <span className="md:hidden">{t("profile.yourData")}</span>
         </>
       }
-      subtitle={<span className="max-md:hidden">Na Comunidade, só seu primeiro nome e a foto aparecem.</span>}
+      subtitle={<span className="max-md:hidden">{t("profile.communityNote")}</span>}
     >
       {/* No celular, a foto fica no cabeçalho da página. */}
       <div className="max-md:hidden flex flex-wrap items-center gap-4">
@@ -77,7 +84,7 @@ export function AccountForm() {
               className="inline-flex items-center gap-2 h-control-sm px-4 rounded-sm border border-line-strong bg-surface font-sans font-semibold text-[14px] leading-none text-ink cursor-pointer hover:bg-surface-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus [&_svg]:size-[18px]"
             >
               <Camera aria-hidden strokeWidth={1.75} />
-              {avatar.uploading ? "Enviando…" : "Trocar foto"}
+              {avatar.uploading ? t("profile.uploading") : t("profile.changePhoto")}
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -90,13 +97,13 @@ export function AccountForm() {
               />
             </label>
             {me.avatarUrl ? (
-              <Button variant="ghost" size="sm" onClick={avatar.removePhoto} loading={avatar.removing} loadingText="Removendo">
-                <span className="text-ink-muted">Remover</span>
+              <Button variant="ghost" size="sm" onClick={avatar.removePhoto} loading={avatar.removing} loadingText={t("profile.removing")}>
+                <span className="text-ink-muted">{t("profile.remove")}</span>
               </Button>
             ) : null}
           </div>
           <p className="m-0 font-sans font-medium text-[12px] leading-4 text-ink-muted">
-            JPG, PNG ou WebP, até 5 MB. Recortamos em quadrado.
+            {t("profile.photoHint")}
           </p>
           {avatar.error ? <ProfileStatus tone="danger">{avatar.error}</ProfileStatus> : null}
         </div>
@@ -105,38 +112,38 @@ export function AccountForm() {
       <form onSubmit={submit} noValidate className="grid gap-4">
         <div className="grid gap-4 md:grid-cols-2 md:gap-3">
           <TextField
-            label="Nome"
+            label={t("fields.firstName")}
             autoComplete="given-name"
             error={errors.firstName?.message}
             {...register("firstName")}
           />
           <TextField
-            label="Sobrenome"
+            label={t("fields.lastName")}
             autoComplete="family-name"
             error={errors.lastName?.message}
             {...register("lastName")}
           />
         </div>
         <TextField
-          label="Email"
+          label={t("fields.email")}
           type="email"
           value={me.email}
           readOnly
           leftIcon={<Mail strokeWidth={1.75} />}
           rightIcon={<Lock strokeWidth={1.75} />}
-          hint="O email não pode ser alterado por aqui."
+          hint={t("profile.emailHint")}
         />
         <div className="flex flex-wrap items-center justify-end gap-3">
-          {saved && !isDirty ? <ProfileStatus>Dados salvos.</ProfileStatus> : null}
+          {saved && !isDirty ? <ProfileStatus>{t("profile.saved")}</ProfileStatus> : null}
           {errors.root ? <ProfileStatus tone="danger">{errors.root.message}</ProfileStatus> : null}
           <Button
             type="submit"
             variant="primary"
             loading={update.isPending}
-            loadingText="Salvando"
+            loadingText={t("common.saving")}
             className="max-md:w-full"
           >
-            Salvar alterações
+            {t("profile.saveChanges")}
           </Button>
         </div>
       </form>

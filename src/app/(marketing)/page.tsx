@@ -20,8 +20,9 @@ import { Wordmark } from "@/components/app/Wordmark";
 import { AuthFlair } from "@/components/marketing/AuthFlair";
 import { cn } from "@/lib/cn";
 import { getPublicPlans } from "@/lib/api/billingServer";
-import { formatBRL } from "@/components/billing/format";
 import type { Plans as PlansData } from "@/lib/api/billing";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 export default async function LandingPage() {
   const plans = await getPublicPlans();
@@ -41,22 +42,23 @@ export default async function LandingPage() {
 }
 
 function TopBar() {
+  const t = useTranslations("landing");
   return (
     <header className="border-b border-line bg-bg">
       <div className="mx-auto max-w-[1200px] flex flex-wrap items-center gap-4 md:gap-6 px-5 md:px-8 py-[14px] md:py-[18px]">
         <Wordmark href="#topo" size="md" />
         <nav
-          aria-label="Seções"
+          aria-label={t("sections")}
           className="hidden md:flex flex-wrap gap-7 ml-6 font-sans font-semibold text-[15px]"
         >
           <a href="#como-funciona" className="text-ink-muted hover:text-ink no-underline">
-            Como funciona
+            {t("howItWorks")}
           </a>
           <a href="#para-quem" className="text-ink-muted hover:text-ink no-underline">
-            Para quem
+            {t("forWhom")}
           </a>
           <a href="#planos" className="text-ink-muted hover:text-ink no-underline">
-            Planos
+            {t("plans")}
           </a>
         </nav>
         <div className="ml-auto flex gap-2 md:gap-3">
@@ -64,13 +66,13 @@ function TopBar() {
             href="/entrar"
             className="inline-flex items-center justify-center gap-2 h-control-sm md:h-control px-4 md:px-5 rounded-sm md:rounded-md border border-line-strong bg-surface text-ink font-sans font-semibold text-[14px] md:text-[15px] no-underline hover:bg-surface-2"
           >
-            Entrar
+            {t("signIn")}
           </Link>
           <Link
             href="/criar-conta"
             className="inline-flex items-center justify-center gap-2 h-control-sm md:h-control px-4 md:px-5 rounded-sm md:rounded-md bg-primary text-on-primary font-sans font-semibold text-[14px] md:text-[15px] no-underline hover:bg-primary-hover"
           >
-            Criar conta
+            {t("signUp")}
           </Link>
         </div>
       </div>
@@ -79,37 +81,37 @@ function TopBar() {
 }
 
 function Hero() {
+  const t = useTranslations("landing");
   return (
     <section
       id="topo"
       className="mx-auto max-w-[1200px] px-5 md:px-8 pt-10 md:pt-[88px] pb-12 md:pb-24 flex flex-col md:flex-row flex-wrap items-center gap-10 md:gap-16"
     >
       <div className="min-w-0 md:flex-[1_1_460px] flex flex-col items-start gap-5 md:gap-6">
-        <Tag tone="brand">Para estudantes de Medicina</Tag>
+        <Tag tone="brand">{t("heroTag")}</Tag>
         <h1 className="m-0 font-display font-bold tracking-[-0.015em] md:tracking-[-0.02em] text-display-lg md:text-display-xl text-balance text-ink">
-          Revise na hora certa. Lembre na prova.
+          {t("heroTitle")}
         </h1>
         <p className="m-0 max-w-[34em] font-sans text-body-lg text-ink-muted">
-          Importe seus resumos em PDF ou Word, estude com flashcards e deixe o Sinapse calcular
-          quando cada card precisa voltar.
+          {t("heroBody")}
         </p>
         <div className="flex flex-col md:flex-row flex-wrap gap-2 md:gap-3 mt-1 md:mt-2 w-full md:w-auto">
           <Link
             href="/criar-conta"
             className="inline-flex items-center justify-center gap-2 h-[52px] px-6 rounded-md bg-primary text-on-primary font-sans font-semibold text-[16px] no-underline hover:bg-primary-hover"
           >
-            Criar conta
+            {t("signUp")}
           </Link>
           <a
             href="#como-funciona"
             className="inline-flex items-center justify-center gap-2 h-[52px] md:h-[52px] px-6 rounded-md bg-transparent text-ink font-sans font-semibold text-[16px] no-underline hover:bg-surface-2 [&_svg]:size-[18px]"
           >
-            Ver como funciona
+            {t("seeHow")}
             <ArrowRight aria-hidden strokeWidth={1.75} />
           </a>
         </div>
         <p className="m-0 w-full md:w-auto text-center md:text-left font-sans font-medium text-[13px] leading-[18px] text-ink-muted">
-          Do 1º ao 6º ano. No computador e no celular.
+          {t("heroNote")}
         </p>
       </div>
       <HeroArt />
@@ -118,6 +120,9 @@ function Hero() {
 }
 
 function HeroArt() {
+  const t = useTranslations("landing");
+  const tUi = useTranslations("ui");
+  const letters = [...t("weekLetters")];
   return (
     <div
       aria-hidden
@@ -126,7 +131,7 @@ function HeroArt() {
       {/* Mobile accent streak chip */}
       <span className="md:hidden self-end mb-2 inline-flex items-center gap-[6px] h-8 px-3 rounded-sm bg-accent-soft text-on-accent-soft font-sans font-semibold text-[13px] shadow-md [&_svg]:size-4">
         <Flame aria-hidden strokeWidth={1.75} />
-        12 dias seguidos
+        {t("streakChip")}
       </span>
       <div
         className={cn(
@@ -138,14 +143,14 @@ function HeroArt() {
         )}
       >
         <div className="flex items-center justify-between gap-2 font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-          <span>Farmacologia · 2º ano</span>
-          <Tag>Pergunta</Tag>
+          <span>{t("artMeta")}</span>
+          <Tag>{tUi("question")}</Tag>
         </div>
         <p className="m-0 flex-1 flex items-center font-display font-semibold text-[22px] leading-[30px] md:text-card-question text-ink text-pretty">
-          Qual o principal mecanismo de ação da metformina?
+          {t("artQuestion")}
         </p>
         <p className="hidden md:block m-0 text-center font-sans font-medium text-[12px] leading-4 text-ink-muted">
-          Pense na resposta. Depois toque no card.
+          {tUi("thinkTap")}
         </p>
       </div>
       <div
@@ -157,9 +162,9 @@ function HeroArt() {
       >
         {(
           [
-            { label: "Errei", Icon: X, tone: "bg-again-soft text-on-again-soft" },
-            { label: "Difícil", Icon: Minus, tone: "bg-hard-soft text-on-hard-soft" },
-            { label: "Fácil", Icon: Check, tone: "bg-easy-soft text-on-easy-soft" },
+            { label: "again", Icon: X, tone: "bg-again-soft text-on-again-soft" },
+            { label: "hard", Icon: Minus, tone: "bg-hard-soft text-on-hard-soft" },
+            { label: "easy", Icon: Check, tone: "bg-easy-soft text-on-easy-soft" },
           ] as const
         ).map(({ label, Icon, tone }) => (
           <span
@@ -171,7 +176,7 @@ function HeroArt() {
             )}
           >
             <Icon aria-hidden strokeWidth={1.75} />
-            {label}
+            {tUi(label)}
           </span>
         ))}
       </div>
@@ -179,20 +184,12 @@ function HeroArt() {
         <StatCard
           tone="accent"
           icon={<Flame />}
-          label="Streak"
+          label={tUi("streak")}
           value={12}
-          unit="dias"
+          unit={t("days")}
           footer={
             <WeekStrip
-              days={[
-                { letter: "S", done: true },
-                { letter: "T", done: true },
-                { letter: "Q", done: true },
-                { letter: "Q", done: true },
-                { letter: "S", done: true },
-                { letter: "S", done: true },
-                { letter: "D", done: true, today: true },
-              ]}
+              days={letters.map((letter, i) => ({ letter, done: true, today: i === letters.length - 1 }))}
             />
           }
         />
@@ -200,9 +197,9 @@ function HeroArt() {
       <div className="hidden md:block absolute right-6 top-[300px] w-[200px] shadow-md">
         <StatCard
           icon={<Target />}
-          label="Taxa de acerto"
+          label={t("accuracy")}
           value="78%"
-          footer={<ProgressBar value={78} label="Taxa de acerto" />}
+          footer={<ProgressBar value={78} label={t("accuracy")} />}
         />
       </div>
     </div>
@@ -210,22 +207,11 @@ function HeroArt() {
 }
 
 function HowItWorks() {
+  const t = useTranslations("landing");
   const steps = [
-    {
-      icon: CloudUpload,
-      title: "1. Importe",
-      body: "Envie um PDF ou Word com perguntas e respostas. O Sinapse separa os cards e monta o deck para você revisar antes de salvar.",
-    },
-    {
-      icon: Play,
-      title: "2. Estude",
-      body: "Veja a pergunta, pense no seu tempo, vire o card e diga como foi: Errei, Difícil ou Fácil.",
-    },
-    {
-      icon: CalendarDays,
-      title: "3. Revise na hora certa",
-      body: "Cada card volta quando você está prestes a esquecer. A agenda mostra o que vence em cada dia da semana.",
-    },
+    { icon: CloudUpload, title: t("step1Title"), body: t("step1Body") },
+    { icon: Play, title: t("step2Title"), body: t("step2Body") },
+    { icon: CalendarDays, title: t("step3Title"), body: t("step3Body") },
   ];
   return (
     <section
@@ -235,10 +221,10 @@ function HowItWorks() {
       <div className="mx-auto max-w-[1200px] px-5 md:px-8 py-12 md:py-24 flex flex-col gap-8 md:gap-12">
         <div className="flex flex-col gap-2 md:gap-3 max-w-[640px]">
           <span className="font-sans font-semibold text-[13px] leading-[18px] text-primary">
-            Como funciona
+            {t("howItWorks")}
           </span>
           <h2 className="m-0 font-display font-bold text-[28px] md:text-display-lg leading-[34px] md:leading-[44px] tracking-[-0.01em] md:tracking-[-0.015em] text-ink">
-            Três passos, todo dia
+            {t("stepsTitle")}
           </h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
@@ -271,12 +257,9 @@ function HowItWorks() {
 }
 
 function ForWhom() {
-  const lines = [
-    "Decks organizados por ano do curso e por matéria.",
-    "Comunidade para salvar decks prontos de outros estudantes.",
-    "Agenda de revisão, streak, horas estudadas e taxa de acerto.",
-    "Modo escuro para as madrugadas de estudo.",
-  ];
+  const t = useTranslations("landing");
+  const f = useFormat();
+  const lines = [t("line1"), t("line2"), t("line3"), t("line4")];
   return (
     <section
       id="para-quem"
@@ -284,10 +267,10 @@ function ForWhom() {
     >
       <div className="min-w-0 md:flex-[1_1_400px] flex flex-col gap-4 md:gap-5">
         <span className="font-sans font-semibold text-[13px] leading-[18px] text-primary">
-          Para quem
+          {t("forWhom")}
         </span>
         <h2 className="m-0 font-display font-bold text-[28px] md:text-display-lg leading-[34px] md:leading-[44px] tracking-[-0.01em] md:tracking-[-0.015em] text-balance text-ink">
-          Feito para a rotina de Medicina
+          {t("forWhomTitle")}
         </h2>
         <ul className="mt-2 m-0 p-0 list-none flex flex-col gap-3 md:gap-4 font-sans text-body-lg">
           {lines.map((line) => (
@@ -306,10 +289,10 @@ function ForWhom() {
         aria-hidden
         className="min-w-0 md:flex-[1_1_520px] w-full grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-6"
       >
-        <DecorativeDeck title="Farmacologia do sistema nervoso autônomo" year="2º ano" subject="Farmacologia" cards={84} mastery={62} />
-        <DecorativeDeck title="Membro superior: músculos e inervação" year="1º ano" subject="Anatomia" cards={48} community="Marina" />
-        <DecorativeDeck title="Neoplasias: conceitos gerais" year="3º ano" subject="Patologia" cards={12} todayLabel />
-        <DecorativeDeck title="Fisiologia renal" year="2º ano" subject="Fisiologia" cards={58} mastery={35} />
+        <DecorativeDeck title={t("deck1")} year={f.year(2)} subject={t("subject1")} cards={84} mastery={62} />
+        <DecorativeDeck title={t("deck2")} year={f.year(1)} subject={t("subject2")} cards={48} community="Marina" />
+        <DecorativeDeck title={t("deck3")} year={f.year(3)} subject={t("subject3")} cards={12} todayLabel />
+        <DecorativeDeck title={t("deck4")} year={f.year(2)} subject={t("subject4")} cards={58} mastery={35} />
       </div>
     </section>
   );
@@ -332,6 +315,9 @@ function DecorativeDeck({
   community?: string;
   todayLabel?: boolean;
 }) {
+  const t = useTranslations("landing");
+  const tDecks = useTranslations("decks");
+  const f = useFormat();
   return (
     <div
       className={cn(
@@ -349,7 +335,7 @@ function DecorativeDeck({
       <div className="flex flex-wrap gap-x-3 gap-y-1 font-sans font-medium text-[13px] leading-[18px] text-ink-muted [&_svg]:size-[15px]">
         <span className="inline-flex items-center gap-1">
           <Layers aria-hidden strokeWidth={1.75} />
-          {todayLabel ? `${cards} para hoje` : `${cards} cards`}
+          {todayLabel ? t("dueToday", { count: cards }) : f.cards(cards)}
         </span>
       </div>
       {typeof mastery === "number" ? <ProgressBar value={mastery} /> : null}
@@ -357,10 +343,10 @@ function DecorativeDeck({
         <div className="flex items-center justify-between gap-3 mt-1">
           <span className="flex items-center gap-2 font-sans font-medium text-[13px] text-ink-muted">
             <Avatar name={community} size="xs" decorative />
-            por <b className="text-ink font-semibold">{community}</b>
+            {tDecks.rich("by", { name: community, b: (chunks) => <b className="text-ink font-semibold">{chunks}</b> })}
           </span>
           <span className="inline-flex items-center gap-2 h-control-sm px-4 rounded-sm bg-surface text-ink border border-line-strong font-sans font-semibold text-[14px] [&_svg]:size-[18px]">
-            <Bookmark aria-hidden strokeWidth={1.75} /> Salvar
+            <Bookmark aria-hidden strokeWidth={1.75} /> {t("save")}
           </span>
         </div>
       ) : null}
@@ -369,9 +355,12 @@ function DecorativeDeck({
 }
 
 function Plans({ plans }: { plans: PlansData | null }) {
+  const t = useTranslations("landing");
+  const tBilling = useTranslations("billing");
+  const f = useFormat();
   const price = (interval: "MONTH" | "YEAR") => {
     const p = plans?.plans.find((x) => x.interval === interval);
-    return p ? formatBRL(p.priceCents) : undefined;
+    return p ? f.money(p.priceCents) : undefined;
   };
   return (
     <section
@@ -381,51 +370,51 @@ function Plans({ plans }: { plans: PlansData | null }) {
       <div className="mx-auto max-w-[1200px] px-5 md:px-8 py-12 md:py-24 flex flex-col md:items-center gap-6 md:gap-12">
         <div className="flex flex-col md:items-center gap-2 md:gap-3 md:text-center">
           <span className="font-sans font-semibold text-[13px] leading-[18px] text-primary">
-            Planos
+            {t("plans")}
           </span>
           <h2 className="m-0 font-display font-bold text-[28px] md:text-display-lg leading-[34px] md:leading-[44px] tracking-[-0.01em] md:tracking-[-0.015em] text-ink">
-            Um plano, duas formas de pagar
+            {t("plansTitle")}
           </h2>
           <p className="m-0 font-sans text-body md:text-body-lg text-ink-muted">
-            Tudo liberado nos dois. Cancele quando quiser.
+            {t("plansBody")}
           </p>
         </div>
         <PlansGrid className="w-full max-w-[760px]">
           <PlanCard
-            name="Pro mensal"
+            name={tBilling("nameMONTHLY")}
             priceLabel={price("MONTH")}
-            periodLabel="/mês"
+            periodLabel={tBilling("perMonth")}
             status="available"
             highlights={[
-              "Decks e cards ilimitados",
-              "Importar PDF e Word",
-              "Estatísticas e agenda de revisão",
-              "Salvar decks da Comunidade",
+              t("monthlyHighlight1"),
+              t("monthlyHighlight2"),
+              t("monthlyHighlight3"),
+              t("monthlyHighlight4"),
             ]}
             action={
               <Link
                 href="/criar-conta"
                 className="inline-flex items-center justify-center gap-2 h-control px-5 rounded-md border border-line-strong bg-surface text-ink font-sans font-semibold text-[15px] no-underline hover:bg-surface-2 w-full"
               >
-                Assinar mensal
+                {t("subscribeMonthly")}
               </Link>
             }
           />
           <PlanCard
-            name="Pro anual"
+            name={tBilling("nameYEARLY")}
             priceLabel={price("YEAR")}
-            periodLabel="/ano"
+            periodLabel={tBilling("perYear")}
             status="available"
             featured
             className="order-first md:order-none"
-            badge={<Tag tone="brand">Pagamento único por ano</Tag>}
-            highlights={["Tudo do Pro mensal", "Menor preço por mês"]}
+            badge={<Tag tone="brand">{t("yearlyBadge")}</Tag>}
+            highlights={[t("yearlyHighlight1"), t("yearlyHighlight2")]}
             action={
               <Link
                 href="/criar-conta"
                 className="inline-flex items-center justify-center gap-2 h-control px-5 rounded-md bg-primary text-on-primary font-sans font-semibold text-[15px] no-underline hover:bg-primary-hover w-full"
               >
-                Assinar anual
+                {t("subscribeYearly")}
               </Link>
             }
           />
@@ -436,23 +425,24 @@ function Plans({ plans }: { plans: PlansData | null }) {
 }
 
 function CTA() {
+  const t = useTranslations("landing");
   return (
     <section className="mx-auto max-w-[1200px] px-5 md:px-8 py-12 md:py-24">
       <div className="relative overflow-hidden rounded-xl bg-primary text-on-primary p-8 md:p-16 flex flex-col md:flex-row flex-wrap items-start md:items-center md:justify-between gap-6 md:gap-8">
         <AuthFlair />
         <div className="relative flex flex-col gap-2 md:gap-3 max-w-[560px]">
           <h2 className="m-0 font-display font-bold text-[28px] md:text-display-lg leading-[34px] md:leading-[44px] tracking-[-0.01em] md:tracking-[-0.015em] text-balance">
-            Seu próximo deck começa com um arquivo
+            {t("ctaTitle")}
           </h2>
           <p className="m-0 font-sans text-body-lg">
-            Crie a conta, importe um resumo e faça a primeira revisão hoje.
+            {t("ctaBody")}
           </p>
         </div>
         <Link
           href="/criar-conta"
           className="relative inline-flex items-center justify-center gap-2 h-[52px] px-6 rounded-md bg-surface text-ink border border-surface font-sans font-semibold text-[16px] no-underline hover:bg-surface-2"
         >
-          Criar conta
+          {t("signUp")}
         </Link>
       </div>
     </section>
@@ -460,20 +450,21 @@ function CTA() {
 }
 
 function Footer() {
+  const t = useTranslations("landing");
   return (
     <footer className="border-t border-line">
       <div className="mx-auto max-w-[1200px] px-5 md:px-8 py-8 flex flex-wrap items-center gap-4 md:gap-6 font-sans text-[14px] leading-5 text-ink-muted">
         <Wordmark size="sm" />
-        <span>Flashcards que conectam o que você estuda.</span>
-        <nav aria-label="Rodapé" className="flex flex-wrap gap-5 md:ml-auto">
+        <span>{t("tagline")}</span>
+        <nav aria-label={t("footer")} className="flex flex-wrap gap-5 md:ml-auto">
           <a href="#termos" className="text-ink-muted hover:text-ink no-underline">
-            Termos de uso
+            {t("terms")}
           </a>
           <a href="#privacidade" className="text-ink-muted hover:text-ink no-underline">
-            Privacidade
+            {t("privacy")}
           </a>
           <a href="#contato" className="text-ink-muted hover:text-ink no-underline">
-            Contato
+            {t("contact")}
           </a>
         </nav>
         <span>© 2026 Sinapse</span>

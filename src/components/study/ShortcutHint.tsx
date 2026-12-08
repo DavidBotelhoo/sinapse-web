@@ -1,8 +1,10 @@
 import { Kbd } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 /** "Espaço vira o card · 1 2 3 avaliam e passam para o próximo" (ss-keys). Some no toque e no celular. */
 export function ShortcutHint({ className }: { className?: string }) {
+  const t = useTranslations("study");
   return (
     <p
       className={cn(
@@ -11,9 +13,9 @@ export function ShortcutHint({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className="sr-only">Atalhos: Espaço vira o card; 1, 2 e 3 avaliam e passam para o próximo.</span>
+      <span className="sr-only">{t("shortcutsSr")}</span>
       <span aria-hidden>
-        <Kbd>Espaço</Kbd> vira o card · <Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd> avaliam e passam para o próximo
+        <Kbd>{t("spaceKey")}</Kbd> {t("shortcutFlip")} · <Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd> {t("shortcutRate")}
       </span>
     </p>
   );

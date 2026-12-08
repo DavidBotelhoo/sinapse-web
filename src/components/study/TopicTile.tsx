@@ -2,7 +2,7 @@
 
 import { StatusPill } from "@/components/decks/StatusPill";
 import { SelectCheck } from "./SelectCheck";
-import { cardsLabel, yearsLabel } from "./format";
+import { useFormat } from "@/i18n/format";
 import { cn } from "@/lib/cn";
 
 export type TopicTileProps = {
@@ -17,7 +17,8 @@ export type TopicTileProps = {
 
 /** Matéria selecionável da aba "Por tema" (st-tile). */
 export function TopicTile({ name, cardCount, years, dueToday, overdue, selected, onToggle }: TopicTileProps) {
-  const meta = [cardsLabel(cardCount), yearsLabel(years)].filter(Boolean).join(" · ");
+  const f = useFormat();
+  const meta = [f.cards(cardCount), f.years(years)].filter(Boolean).join(" · ");
   return (
     <button
       type="button"

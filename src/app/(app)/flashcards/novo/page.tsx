@@ -18,13 +18,17 @@ import { useCreateDeck } from "@/lib/api/decks";
 import { isApiError } from "@/lib/api/base";
 import { SubscriptionNotice } from "@/components/billing/SubscriptionNotice";
 import { useAccessGate } from "@/components/billing/useAccessGate";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 /** A prévia mostra as primeiras perguntas, como na tela 13. */
 const PREVIEW_LIMIT = 4;
 
 export default function CriarDeckPage() {
   const router = useRouter();
+  const t = useTranslations("decks");
   const course = useCourseQuery();
+  const f = useFormat();
   const createImport = useCreateImport();
   const createDeck = useCreateDeck();
   // Sem assinatura ativa, a página mostra só o aviso no lugar da área de importar.
@@ -56,7 +60,7 @@ export default function CriarDeckPage() {
     } catch (err) {
       setFile(null);
       if (gate.handle(err)) return;
-      setTopError(isApiError(err) ? err.message : "Não foi possível enviar o arquivo.");
+      setTopError(isApiError(err) ? err.message : t("uploadError"));
     }
   }
 
@@ -95,7 +99,7 @@ export default function CriarDeckPage() {
       router.push(`/flashcards/${deck.id}`);
     } catch (err) {
       if (gate.handle(err)) return;
-      setTopError(isApiError(err) ? err.message : "Não foi possível criar o deck.");
+      setTopError(isApiError(err) ? err.message : t("createError"));
     }
   }
 
@@ -110,11 +114,11 @@ export default function CriarDeckPage() {
           className="inline-flex items-center gap-1 h-control-sm px-3 -ml-3 self-start rounded-md text-ink-muted font-sans font-semibold text-[14px] leading-none no-underline hover:bg-surface-2 hover:text-ink [&_svg]:size-[18px]"
         >
           <ArrowLeft aria-hidden strokeWidth={1.75} />
-          Flashcards
+          {t("title")}
         </Link>
-        <h1 className="m-0 font-display font-bold text-title-1 text-ink">Criar deck</h1>
+        <h1 className="m-0 font-display font-bold text-title-1 text-ink">{t("createDeck")}</h1>
         <p className="m-0 font-sans text-body text-ink-muted">
-          Importe um arquivo com perguntas e respostas e diga de que matéria ele é.
+          {t("createSubtitle")}
         </p>
       </header>
 
@@ -125,17 +129,17 @@ export default function CriarDeckPage() {
       ) : null}
 
       {gate.blocked ? (
-        <SubscriptionNotice what="importar arquivos e criar decks" />
+        <SubscriptionNotice what="create" />
       ) : (
         <div className="grid gap-6 md:grid-cols-[3fr_2fr] md:items-start">
           <div className="min-w-0 flex flex-col gap-6">
             {!file ? (
-              <Section icon={<Lightbulb strokeWidth={1.75} />} title="Ainda não criamos decks a partir do seu resumo">
+              <Section icon={<Lightbulb strokeWidth={1.75} />} title={t("promptSectionTitle")}>
                 <ImportPromptNotice />
               </Section>
             ) : null}
 
-            <Section step="1" title="Arquivo">
+            <Section step="1" title={t("fileStep")}>
               {!file ? (
                 <FileDrop state={dropState} onFile={onPickFile} />
               ) : (
@@ -146,34 +150,34 @@ export default function CriarDeckPage() {
             {ready && importDetail && importDetail.pairs.length > 0 ? (
               <Section
                 icon={<Layers strokeWidth={1.75} />}
-                title="Prévia dos cards"
+                title={t("previewTitle")}
                 right={
                   (importDetail.pairsMissingAnswer ?? 0) > 0 ? (
-                    <Tag tone="accent">{importDetail.pairsMissingAnswer} para revisar</Tag>
+                    <Tag tone="accent">{t("toReview", { count: importDetail.pairsMissingAnswer ?? 0 })}</Tag>
                   ) : (
-                    <Tag tone="brand">{importDetail.pairsFound} cards</Tag>
+                    <Tag tone="brand">{f.cards(importDetail.pairsFound ?? 0)}</Tag>
                   )
                 }
               >
                 <ImportPreviewList pairs={importDetail.pairs} limit={PREVIEW_LIMIT} />
                 <p className="m-0 font-sans font-medium text-[13px] leading-[18px] text-ink-muted">
                   {importDetail.pairs.length > PREVIEW_LIMIT
-                    ? `Mostrando os ${PREVIEW_LIMIT} primeiros de ${importDetail.pairsFound}. Os demais aparecem na tela do deck para você revisar e editar.`
-                    : "Você pode revisar e editar os cards na tela do deck depois de criar."}
+                    ? t("previewShowing", { shown: PREVIEW_LIMIT, total: importDetail.pairsFound ?? importDetail.pairs.length })
+                    : t("previewAll")}
                 </p>
               </Section>
             ) : null}
           </div>
 
           <aside className="min-w-0 md:sticky md:top-6">
-            <Section step="2" title="Detalhes">
+            <Section step="2" title={t("detailsStep")}>
               <DeckForm
                 years={years}
                 subjects={subjects}
                 value={{ ...values, name: effectiveName }}
                 nameHint={
                   !nameTouched && suggestedName && effectiveName === suggestedName
-                    ? "Sugerido a partir do nome do arquivo. Pode mudar."
+                    ? t("suggestedName")
                     : undefined
                 }
                 onChange={(next) => {
@@ -190,9 +194,9 @@ export default function CriarDeckPage() {
                   onClick={submit}
                   disabled={!canSubmit || createDeck.isPending}
                   loading={createDeck.isPending}
-                  loadingText="Criando deck…"
+                  loadingText={t("creating")}
                 >
-                  Criar deck
+                  {t("createDeck")}
                 </Button>
                 <MissingLine step={missing} />
               </div>

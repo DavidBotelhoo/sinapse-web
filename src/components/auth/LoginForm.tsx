@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PasswordField, TextField, Form } from "@/components/ui/TextField";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +15,7 @@ import { api } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/base";
 import { loginSchema, type LoginValues } from "./schemas";
 import { safeNext } from "./safeNext";
+import { goAfterSignIn } from "./afterSignIn";
 
 export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
   const router = useRouter();
@@ -21,13 +23,16 @@ export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
   const params = useSearchParams();
   const emailRef = useRef<HTMLInputElement>(null);
   const [topError, setTopError] = useState<string | null>(null);
+  const t = useTranslations();
+  const tv = useTranslations("validation");
+  const schema = useMemo(() => loginSchema(tv), [tv]);
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(schema),
     mode: "onBlur",
     defaultValues: { email: "", password: "", rememberMe: true },
   });
@@ -44,15 +49,15 @@ export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
       if (data) queryClient.setQueryData(["me"], data);
-      router.replace(safeNext(params?.get("next")));
+      goAfterSignIn(router, safeNext(params?.get("next")), data?.language);
     },
     onError: (err) => {
       if (!isApiError(err)) {
-        setTopError("Não foi possível conectar. Tente de novo.");
+        setTopError(t("common.connectionError"));
         return;
       }
       if (err.status === 401) {
-        setTopError("Email ou senha não conferem.");
+        setTopError(t("auth.invalidCredentials"));
         return;
       }
       if (Object.keys(err.fields).length > 0) {
@@ -85,10 +90,10 @@ export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
         </p>
       ) : null}
       <TextField
-        label="Email"
+        label={t("fields.email")}
         type="email"
         autoComplete="email"
-        placeholder="voce@faculdade.edu.br"
+        placeholder={t("fields.emailPlaceholder")}
         leftIcon={<Mail strokeWidth={1.75} />}
         error={errors.email?.message}
         {...emailProps}
@@ -100,25 +105,25 @@ export function LoginForm({ focusOnMount }: { focusOnMount?: boolean }) {
       {/* Depois do campo, na ordem do Tab: Senha → Manter conectado → Esqueci minha senha → Entrar. */}
       <div className="grid gap-1">
         <PasswordField
-          label="Senha"
+          label={t("fields.password")}
           autoComplete="current-password"
-          placeholder="Sua senha"
+          placeholder={t("fields.passwordPlaceholder")}
           error={errors.password?.message}
           {...register("password")}
         />
         <div className="flex flex-wrap items-center justify-between gap-x-4 -mb-2">
           {/* defaultChecked: o HTML do servidor já vem marcado, sem piscar até o JS carregar. */}
-          <Checkbox label="Manter conectado" defaultChecked {...register("rememberMe")} />
+          <Checkbox label={t("auth.rememberMe")} defaultChecked {...register("rememberMe")} />
           <Link
             href="/redefinir-senha"
             className="font-sans font-medium text-[13px] leading-[18px] text-primary underline underline-offset-4 hover:text-primary-hover"
           >
-            Esqueci minha senha
+            {t("auth.forgotPassword")}
           </Link>
         </div>
       </div>
-      <Button type="submit" variant="primary" block loading={isSubmitting || mutation.isPending} loadingText="Entrando…">
-        Entrar
+      <Button type="submit" variant="primary" block loading={isSubmitting || mutation.isPending} loadingText={t("auth.signingIn")}>
+        {t("auth.signIn")}
       </Button>
     </Form>
   );

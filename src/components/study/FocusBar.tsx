@@ -3,6 +3,7 @@
 import { Clock, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type StudyProgressProps = {
   /** Posição do card atual, a partir de 1. */
@@ -15,6 +16,7 @@ export type StudyProgressProps = {
 
 /** "3 / 20" e a barra de progresso (sn-study__bar). */
 export function StudyProgress({ position, total, done, className }: StudyProgressProps) {
+  const t = useTranslations("study");
   const pct = total > 0 ? Math.min(100, (done / total) * 100) : 0;
   return (
     <div
@@ -23,12 +25,12 @@ export function StudyProgress({ position, total, done, className }: StudyProgres
         className,
       )}
     >
-      <span className="tabular-nums" aria-label={`Card ${position} de ${total}`}>
+      <span className="tabular-nums" aria-label={t("cardPosition", { position, total })}>
         {position} / {total}
       </span>
       <div
         role="progressbar"
-        aria-label="Progresso da sessão"
+        aria-label={t("progress")}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}
@@ -44,10 +46,11 @@ export function StudyProgress({ position, total, done, className }: StudyProgres
 }
 
 function SessionClock({ label }: { label: string }) {
+  const t = useTranslations("study");
   return (
     <span
       className="inline-flex items-center gap-[6px] font-sans font-semibold text-[14px] leading-5 text-ink-muted tabular-nums [&_svg]:size-4"
-      aria-label={`Tempo de sessão ${label}`}
+      aria-label={t("sessionTime", { time: label })}
     >
       <Clock aria-hidden strokeWidth={1.75} />
       {label}
@@ -68,6 +71,7 @@ export type FocusBarProps = {
 
 /** Barra de foco da sessão: Sair, título e tempo (ss-top); no celular, X, progresso e tempo. */
 export function FocusBar({ title, subtitle, timeLabel, onExit, mobile }: FocusBarProps) {
+  const t = useTranslations("study");
   return (
     <>
       <header className="hidden md:flex items-center gap-4 py-[14px] px-8 border-b border-line bg-surface">
@@ -77,7 +81,7 @@ export function FocusBar({ title, subtitle, timeLabel, onExit, mobile }: FocusBa
           onClick={onExit}
           iconLeft={<X aria-hidden strokeWidth={1.75} className="size-5" />}
         >
-          Sair
+          {t("exit")}
         </Button>
         <div className="flex-1 min-w-0 flex flex-col items-center text-center font-sans">
           <h1 className="m-0 font-semibold text-[15px] leading-5 text-ink">{title}</h1>
@@ -91,7 +95,7 @@ export function FocusBar({ title, subtitle, timeLabel, onExit, mobile }: FocusBa
         <h1 className="sr-only">{title}</h1>
         {mobile.kind === "study" ? (
           <>
-            <IconExit label="Sair da sessão" onClick={onExit} />
+            <IconExit label={t("exitSession")} onClick={onExit} />
             <StudyProgress
               className="flex-1"
               position={mobile.position}
@@ -101,7 +105,7 @@ export function FocusBar({ title, subtitle, timeLabel, onExit, mobile }: FocusBa
             <SessionClock label={timeLabel} />
           </>
         ) : (
-          <IconExit label="Fechar e voltar ao início" onClick={mobile.onClose} />
+          <IconExit label={t("closeHome")} onClick={mobile.onClose} />
         )}
       </header>
     </>

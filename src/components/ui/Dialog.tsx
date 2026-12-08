@@ -10,6 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { Button } from "./Button";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -184,10 +185,11 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = "Cancelar",
+  cancelLabel,
   variant = "primary",
   loading,
 }: ConfirmDialogProps) {
+  const t = useTranslations("common");
   return (
     <Dialog
       open={open}
@@ -198,7 +200,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={loading}>
-            {cancelLabel}
+            {cancelLabel ?? t("cancel")}
           </Button>
           <Button
             variant={variant === "danger" ? "danger" : "primary"}

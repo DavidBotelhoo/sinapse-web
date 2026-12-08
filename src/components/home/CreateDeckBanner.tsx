@@ -1,8 +1,10 @@
 import { CloudUpload, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { useTranslations } from "next-intl";
 
 /** "Criar novo deck" com "Importar arquivo" (tela 04). */
 export function CreateDeckBanner() {
+  const t = useTranslations("home");
   return (
     <section
       aria-labelledby="home-criar"
@@ -17,10 +19,10 @@ export function CreateDeckBanner() {
       {/* No celular, título ao lado do +, texto e botão embaixo; no desktop, tudo numa linha. */}
       <div className="contents md:flex md:flex-col md:gap-[2px] md:flex-[1_1_260px] md:min-w-0">
         <h2 id="home-criar" className="m-0 font-display font-semibold text-[18px] leading-6 text-ink">
-          Criar novo deck
+          {t("createTitle")}
         </h2>
         <p className="m-0 col-span-2 text-ink-muted">
-          Importe um PDF ou Word com perguntas e respostas. O Sinapse separa os cards para você revisar.
+          {t("createBody")}
         </p>
       </div>
       <ButtonLink
@@ -29,7 +31,7 @@ export function CreateDeckBanner() {
         className="col-span-2 max-md:w-full"
         iconLeft={<CloudUpload aria-hidden strokeWidth={1.75} />}
       >
-        Importar arquivo
+        {t("importFile")}
       </ButtonLink>
     </section>
   );

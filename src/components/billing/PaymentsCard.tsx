@@ -4,13 +4,13 @@ import { CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Invoice } from "@/lib/api/billing";
 import { cn } from "@/lib/cn";
-import { cardLabel, formatBRL, longDate } from "./format";
-import { planName } from "./PlanOptions";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
-const STATUS: Record<Invoice["status"], { label: string; className: string }> = {
-  PAID: { label: "Pago", className: "text-success" },
-  FAILED: { label: "Recusado", className: "text-danger" },
-  REFUNDED: { label: "Estornado", className: "text-ink-muted" },
+const STATUS_CLASS: Record<Invoice["status"], string> = {
+  PAID: "text-success",
+  FAILED: "text-danger",
+  REFUNDED: "text-ink-muted",
 };
 
 export type PaymentsCardProps = {
@@ -34,6 +34,8 @@ export function PaymentsCard({
   loadingMore,
   onLoadMore,
 }: PaymentsCardProps) {
+  const t = useTranslations("billing");
+  const f = useFormat();
   return (
     <section
       aria-labelledby="pf-pagamentos"
@@ -41,7 +43,7 @@ export function PaymentsCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 id="pf-pagamentos" className="m-0 font-display font-semibold text-[20px] leading-[26px] text-ink">
-          Pagamentos
+          {t("payments")}
         </h2>
         {onChangeCard ? (
           <Button
@@ -49,17 +51,16 @@ export function PaymentsCard({
             size="sm"
             onClick={onChangeCard}
             loading={changingCard}
-            loadingText="Abrindo"
+            loadingText={t("opening")}
             iconLeft={<CreditCard aria-hidden strokeWidth={1.75} className="size-[18px]" />}
           >
-            Trocar cartão
+            {t("changeCard")}
           </Button>
         ) : null}
       </div>
       <ul className="m-0 p-0 list-none">
         {invoices.map((inv, i) => {
-          const status = STATUS[inv.status];
-          const card = cardLabel(inv.paymentMethodLabel);
+          const card = f.cardEnding(inv.paymentMethodLabel);
           return (
             <li
               key={inv.id}
@@ -70,20 +71,22 @@ export function PaymentsCard({
               )}
             >
               <span className="md:row-span-1 max-md:row-span-2">
-                {longDate(inv.date, timeZone)}
+                {f.billingDate(inv.date, timeZone)}
                 <small className="block font-sans font-medium text-[12px] leading-4 text-ink-muted">
-                  {[planName(inv.plan), card].filter(Boolean).join(" · ")}
+                  {[t(`name${inv.plan}`), card].filter(Boolean).join(" · ")}
                 </small>
               </span>
-              <span className="tabular-nums text-right">{formatBRL(inv.amountCents)}</span>
-              <span className={cn("font-semibold text-right max-md:col-start-2", status.className)}>{status.label}</span>
+              <span className="tabular-nums text-right">{f.money(inv.amountCents)}</span>
+              <span className={cn("font-semibold text-right max-md:col-start-2", STATUS_CLASS[inv.status])}>
+                {t(`status${inv.status}`)}
+              </span>
             </li>
           );
         })}
       </ul>
       {hasMore ? (
-        <Button variant="ghost" size="sm" onClick={onLoadMore} loading={loadingMore} loadingText="Carregando" className="self-start">
-          Carregar mais
+        <Button variant="ghost" size="sm" onClick={onLoadMore} loading={loadingMore} loadingText={t("loading")} className="self-start">
+          {t("loadMore")}
         </Button>
       ) : null}
     </section>

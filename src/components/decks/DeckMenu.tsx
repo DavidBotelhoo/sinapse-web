@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 type BaseItem = {
   label: string;
@@ -48,7 +49,7 @@ export function DeckMenu(props: DeckMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const initialFocusRef = useRef<"first" | "last">("first");
   const id = useId();
-
+  const t = useTranslations("decks");
 
   function openMenu(focus: "first" | "last") {
     initialFocusRef.current = focus;
@@ -99,20 +100,20 @@ export function DeckMenu(props: DeckMenuProps) {
 
   const items: BaseItem[] = [];
   if (props.isMine) {
-    if (props.onEdit) items.push({ label: "Editar nome e matérias", icon: <Pencil strokeWidth={1.75} />, onSelect: props.onEdit });
+    if (props.onEdit) items.push({ label: t("editNameSubjects"), icon: <Pencil strokeWidth={1.75} />, onSelect: props.onEdit });
     if (props.onTogglePublish)
       items.push(
         props.isPublic
-          ? { label: "Tornar privado", icon: <Lock strokeWidth={1.75} />, onSelect: props.onTogglePublish }
-          : { label: "Publicar na Comunidade", icon: <Globe strokeWidth={1.75} />, onSelect: props.onTogglePublish },
+          ? { label: t("makePrivate"), icon: <Lock strokeWidth={1.75} />, onSelect: props.onTogglePublish }
+          : { label: t("publishToCommunity"), icon: <Globe strokeWidth={1.75} />, onSelect: props.onTogglePublish },
       );
-    if (props.onImportMore) items.push({ label: "Adicionar mais cards", icon: <Plus strokeWidth={1.75} />, onSelect: props.onImportMore });
-    if (props.onDelete) items.push({ label: "Excluir deck", icon: <Trash2 strokeWidth={1.75} />, onSelect: props.onDelete, variant: "danger" });
+    if (props.onImportMore) items.push({ label: t("addMore"), icon: <Plus strokeWidth={1.75} />, onSelect: props.onImportMore });
+    if (props.onDelete) items.push({ label: t("deleteDeck"), icon: <Trash2 strokeWidth={1.75} />, onSelect: props.onDelete, variant: "danger" });
   } else {
     if (props.onRemoveSaved)
-      items.push({ label: "Remover dos meus flashcards", icon: <Bookmark strokeWidth={1.75} />, onSelect: props.onRemoveSaved });
+      items.push({ label: t("removeFromMine"), icon: <Bookmark strokeWidth={1.75} />, onSelect: props.onRemoveSaved });
     if (props.onReport)
-      items.push({ label: "Denunciar deck", icon: <Flag strokeWidth={1.75} />, onSelect: props.onReport, variant: "danger" });
+      items.push({ label: t("reportDeck"), icon: <Flag strokeWidth={1.75} />, onSelect: props.onReport, variant: "danger" });
   }
 
   function selectItem(fn: () => void) {
@@ -127,7 +128,7 @@ export function DeckMenu(props: DeckMenuProps) {
         ref={triggerRef}
         variant="secondary"
         iconOnly
-        aria-label="Mais opções do deck"
+        aria-label={t("moreOptions")}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={id}
@@ -147,7 +148,7 @@ export function DeckMenu(props: DeckMenuProps) {
           ref={menuRef}
           id={id}
           role="menu"
-          aria-label="Mais opções do deck"
+          aria-label={t("moreOptions")}
           onKeyDown={onMenuKeyDown}
           className={cn(
             "absolute top-[calc(100%+8px)] right-0 z-30 min-w-[240px]",

@@ -1,5 +1,7 @@
 import { cn } from "@/lib/cn";
 import type { CardItem } from "@/lib/api/cards";
+import { useTranslations } from "next-intl";
+import type { Messages } from "@/i18n/messages";
 
 type Tone = "today" | "late" | "neutral" | "outline" | "onSelected";
 
@@ -21,7 +23,8 @@ export type StatusPillProps =
 
 /** As pílulas de situação são um componente só, com uma variante para deck e outra para card. */
 export function StatusPill(props: StatusPillProps) {
-  const [tone, label] = props.kind === "deck" ? deckStatus(props) : cardStatus(props);
+  const t = useTranslations("decks");
+  const [tone, label] = props.kind === "deck" ? deckStatus(props, t) : cardStatus(props, t);
   return (
     <span
       className={cn(
@@ -35,23 +38,31 @@ export function StatusPill(props: StatusPillProps) {
   );
 }
 
-function deckStatus({ dueToday, overdue, onSelected }: { dueToday: number; overdue: number; onSelected?: boolean }): [Tone, string] {
-  if (overdue > 0) return ["late", `${overdue} atrasado${overdue === 1 ? "" : "s"}`];
-  if (dueToday > 0) return [onSelected ? "onSelected" : "today", `${dueToday} para hoje`];
-  return ["neutral", "Em dia"];
+type DecksT = (key: keyof Messages["decks"], values?: Record<string, string | number>) => string;
+
+function deckStatus(
+  { dueToday, overdue, onSelected }: { dueToday: number; overdue: number; onSelected?: boolean },
+  t: DecksT,
+): [Tone, string] {
+  if (overdue > 0) return ["late", t("overdue", { count: overdue })];
+  if (dueToday > 0) return [onSelected ? "onSelected" : "today", t("dueToday", { count: dueToday })];
+  return ["neutral", t("upToDate")];
 }
 
-function cardStatus({ status, dueInDays }: { status: CardItem["status"]; dueInDays?: number | null }): [Tone, string] {
+function cardStatus(
+  { status, dueInDays }: { status: CardItem["status"]; dueInDays?: number | null },
+  t: DecksT,
+): [Tone, string] {
   switch (status) {
     case "DUE_TODAY":
-      return ["today", "Revisar hoje"];
+      return ["today", t("reviewToday")];
     case "OVERDUE":
-      return ["late", "Atrasado"];
+      return ["late", t("late")];
     case "MASTERED":
-      return ["outline", "Dominado"];
+      return ["outline", t("mastered")];
     case "SCHEDULED":
-      return ["outline", typeof dueInDays === "number" ? `Em ${dueInDays} ${dueInDays === 1 ? "dia" : "dias"}` : "Agendado"];
+      return ["outline", typeof dueInDays === "number" ? t("inDays", { count: dueInDays }) : t("scheduled")];
     default:
-      return ["neutral", "Novo"];
+      return ["neutral", t("new")];
   }
 }

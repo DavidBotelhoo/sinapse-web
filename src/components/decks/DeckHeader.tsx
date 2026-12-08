@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/Button";
 import type { DeckDetail } from "@/lib/api/decks";
 import { cn } from "@/lib/cn";
 import { DeckHeaderLayout, deckIconButtonClass } from "./DeckHeaderLayout";
-import { formatRelative, savesLabel } from "./format";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 export type DeckHeaderProps = {
   deck: DeckDetail;
@@ -23,13 +24,15 @@ export function DeckHeader({
   deck,
   onToggleFavorite,
   onStudy,
-  studyLabel = "Estudar este deck",
+  studyLabel,
   studying,
   menu,
 }: DeckHeaderProps) {
+  const t = useTranslations("decks");
+  const f = useFormat();
   return (
     <DeckHeaderLayout
-      back={{ href: "/flashcards", label: "Flashcards" }}
+      back={{ href: "/flashcards", label: t("title") }}
       year={deck.year}
       subjects={deck.subjects}
       title={deck.name}
@@ -37,32 +40,32 @@ export function DeckHeader({
         <>
           <span>
             <Layers aria-hidden strokeWidth={1.75} />
-            {deck.cardCount} cards
+            {f.cards(deck.cardCount)}
           </span>
           {deck.isMine && deck.visibility === "PRIVATE" ? (
             <span>
-              <Lock aria-hidden strokeWidth={1.75} /> Privado
+              <Lock aria-hidden strokeWidth={1.75} /> {t("private")}
             </span>
           ) : null}
           {deck.isMine && deck.visibility === "PUBLIC" ? (
             <span>
-              <Globe aria-hidden strokeWidth={1.75} /> Público na Comunidade
+              <Globe aria-hidden strokeWidth={1.75} /> {t("publicInCommunity")}
             </span>
           ) : null}
           {!deck.isMine ? (
             <>
               <span>
                 <Avatar name={deck.owner.firstName} src={deck.owner.avatarUrl ?? undefined} size="xs" decorative />
-                por <b>{deck.owner.firstName}</b>
+                {t.rich("by", { name: deck.owner.firstName, b: (chunks) => <b>{chunks}</b> })}
               </span>
               <span>
-                <Bookmark aria-hidden strokeWidth={1.75} /> {savesLabel(deck.saveCount)}
+                <Bookmark aria-hidden strokeWidth={1.75} /> {f.saves(deck.saveCount)}
               </span>
             </>
           ) : null}
           <span>
             <Clock aria-hidden strokeWidth={1.75} />
-            Atualizado {formatRelative(deck.contentUpdatedAt)}
+            {t("updated", { when: f.relative(deck.contentUpdatedAt) })}
           </span>
         </>
       }
@@ -71,10 +74,10 @@ export function DeckHeader({
           variant="primary"
           onClick={onStudy}
           loading={studying}
-          loadingText="Montando a sessão"
+          loadingText={t("buildingSession")}
           iconLeft={<Play aria-hidden strokeWidth={1.75} className="size-[18px]" />}
         >
-          {studyLabel}
+          {studyLabel ?? t("studyDeck")}
         </Button>
       }
       side={
@@ -82,7 +85,7 @@ export function DeckHeader({
           <Button
             variant="secondary"
             iconOnly
-            aria-label={deck.isFavorite ? "Tirar dos favoritos" : "Favoritar"}
+            aria-label={deck.isFavorite ? t("unfavorite") : t("favorite")}
             aria-pressed={deck.isFavorite}
             onClick={onToggleFavorite}
             className={cn(deckIconButtonClass, deck.isFavorite && "text-accent-ink!")}

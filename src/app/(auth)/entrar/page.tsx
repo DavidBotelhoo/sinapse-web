@@ -3,10 +3,12 @@ import { redirect } from "next/navigation";
 import { AuthPanel } from "@/components/auth/AuthPanel";
 import { SilentRefresh } from "@/components/auth/SilentRefresh";
 import { safeNext } from "@/components/auth/safeNext";
+import { getTranslations } from "next-intl/server";
 
-export const metadata = {
-  title: "Entrar · Sinapse",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("metadata");
+  return { title: t("signIn") };
+}
 
 export default async function EntrarPage({
   searchParams,

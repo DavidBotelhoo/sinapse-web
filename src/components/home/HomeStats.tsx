@@ -1,13 +1,11 @@
 import { Clock, Flame, ListChecks, Target } from "lucide-react";
 import { ProgressBar, Spark, StatCard, StatsGrid, StatUnit, WeekStrip } from "@/components/ui/StatCard";
 import type { components } from "@/lib/api/schema";
-import { num, plural } from "@/components/study/format";
-import { daysBetween } from "./dates";
+import { useTranslations } from "next-intl";
+import { daysBetween, useFormat } from "@/i18n/format";
 
 type MeStats = components["schemas"]["MeStatsDto"];
 
-const LETTERS = ["S", "T", "Q", "Q", "S", "S", "D"];
-const NAMES = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
 
 function Short({ mobile, desktop }: { mobile: string; desktop: string }) {
   return (
@@ -20,6 +18,12 @@ function Short({ mobile, desktop }: { mobile: string; desktop: string }) {
 
 /** Os quatro StatCards da Início (tela 04). `today` é o dia de hoje do usuário ("AAAA-MM-DD"). */
 export function HomeStats({ stats, today }: { stats: MeStats; today: string }) {
+  const t = useTranslations("home");
+  const f = useFormat();
+  const tUi = useTranslations("ui");
+  // A semana vai de segunda a domingo.
+  const LETTERS = t("weekLetters").split(",");
+  const NAMES = t("weekNames").split(",");
   const todayIndex = Math.min(6, Math.max(0, daysBetween(stats.weekStart, today)));
   const studiedNames = NAMES.filter((_, i) => stats.weekStudied[i]);
 
@@ -28,13 +32,13 @@ export function HomeStats({ stats, today }: { stats: MeStats; today: string }) {
     delta === null
       ? undefined
       : delta === 0
-        ? { direction: "flat" as const, label: "Igual à semana passada" }
+        ? { direction: "flat" as const, label: t("sameAsLastWeek") }
         : {
             direction: delta > 0 ? ("up" as const) : ("down" as const),
             label: (
               <Short
-                mobile={`${Math.abs(delta)}% na semana`}
-                desktop={`${Math.abs(delta)}% a ${delta > 0 ? "mais" : "menos"} que na semana passada`}
+                mobile={t("deltaShort", { pct: Math.abs(delta) })}
+                desktop={t(delta > 0 ? "deltaMore" : "deltaLess", { pct: Math.abs(delta) })}
               />
             ),
           };
@@ -44,41 +48,41 @@ export function HomeStats({ stats, today }: { stats: MeStats; today: string }) {
   const maxMinutes = Math.max(1, ...stats.minutesPerDay);
 
   return (
-    <StatsGrid aria-label="Seus números">
+    <StatsGrid aria-label={t("yourNumbers")}>
       <StatCard
         tone="accent"
         mobileLayout="split"
         className="max-md:col-span-2"
         icon={<Flame strokeWidth={1.75} />}
-        label="Streak"
+        label={tUi("streak")}
         value={stats.streak}
-        unit={plural(stats.streak, "dia", "dias")}
+        unit={f.daysUnit(stats.streak)}
         footer={
           <>
             <WeekStrip
               days={LETTERS.map((letter, i) => ({
-                letter,
+                letter: letter ?? "",
                 done: stats.weekStudied[i],
                 today: i === todayIndex,
               }))}
             />
             <span className="sr-only">
               {studiedNames.length > 0
-                ? `Dias estudados nesta semana: ${studiedNames.join(", ")}.`
-                : "Nenhum dia estudado nesta semana."}
+                ? t("studiedDays", { days: f.list(studiedNames) })
+                : t("noStudiedDays")}
             </span>
           </>
         }
       />
       <StatCard
         icon={<ListChecks strokeWidth={1.75} />}
-        label={<Short mobile="Cards" desktop="Cards estudados" />}
-        value={num(stats.cardsThisWeek)}
+        label={<Short mobile={t("cards")} desktop={t("cardsStudied")} />}
+        value={f.num(stats.cardsThisWeek)}
         trend={trend}
       />
       <StatCard
         icon={<Clock strokeWidth={1.75} />}
-        label={<Short mobile="Horas" desktop="Horas estudadas" />}
+        label={<Short mobile={t("hours")} desktop={t("hoursStudied")} />}
         value={
           hours > 0 ? (
             <>
@@ -101,7 +105,7 @@ export function HomeStats({ stats, today }: { stats: MeStats; today: string }) {
               }))}
             />
             <span className="max-md:hidden font-sans font-medium text-[12px] leading-4 text-ink-muted">
-              Nesta semana
+              {t("thisWeek")}
             </span>
           </div>
         }
@@ -110,14 +114,14 @@ export function HomeStats({ stats, today }: { stats: MeStats; today: string }) {
         mobileLayout="inline"
         className="max-md:col-span-2"
         icon={<Target strokeWidth={1.75} />}
-        label="Taxa de acerto"
+        label={t("accuracy")}
         value={stats.accuracy7d ?? "–"}
         unit={stats.accuracy7d === null ? undefined : "%"}
         footer={
           <div className="grid gap-2">
-            <ProgressBar value={stats.accuracy7d ?? 0} label="Taxa de acerto" />
+            <ProgressBar value={stats.accuracy7d ?? 0} label={t("accuracy")} />
             <span className="font-sans font-medium text-[12px] leading-4 text-ink-muted">
-              {stats.accuracy7d === null ? "Sem avaliações nos últimos 7 dias" : "Difícil + Fácil, últimos 7 dias"}
+              {stats.accuracy7d === null ? t("noRatings") : t("accuracyHint")}
             </span>
           </div>
         }

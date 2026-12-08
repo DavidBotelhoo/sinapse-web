@@ -20,10 +20,11 @@ import {
   type SubscriptionPlan,
 } from "@/lib/api/billing";
 import { meKey, type Me } from "@/lib/api/useMe";
-import { longDate, shortDate } from "./format";
 import { PaymentNotice } from "./PaymentNotice";
 import { PaymentsCard } from "./PaymentsCard";
 import { PlanOptions, currentPaidPlan } from "./PlanOptions";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 export type BillingPageProps = {
   initialPlans: Plans;
@@ -33,6 +34,7 @@ export type BillingPageProps = {
 
 /** Aba Assinatura (telas 26, 27 e 28): situação, planos, pagamentos e cancelar. */
 export function BillingPage({ initialPlans, initialSubscription, initialInvoices }: BillingPageProps) {
+  const t = useTranslations("billing");
   const me = useCurrentUser();
   const tz = me.timezone;
   const qc = useQueryClient();
@@ -75,8 +77,8 @@ export function BillingPage({ initialPlans, initialSubscription, initialInvoices
         setPending(null);
         setError(
           isApiError(err) && err.status === 409
-            ? "Você já assina este plano. Para mudar o cartão, use Gerenciar assinatura."
-            : "Não foi possível abrir o pagamento. Tente de novo.",
+            ? t("checkoutConflict")
+            : t("checkoutError"),
         );
       },
     });
@@ -90,8 +92,8 @@ export function BillingPage({ initialPlans, initialSubscription, initialInvoices
         setPending(null);
         setError(
           isApiError(err) && err.status === 409
-            ? "Você ainda não tem uma assinatura paga para gerenciar."
-            : "Não foi possível abrir o portal de pagamento. Tente de novo.",
+            ? t("portalConflict")
+            : t("portalError"),
         );
       },
     });
@@ -104,12 +106,12 @@ export function BillingPage({ initialPlans, initialSubscription, initialInvoices
   return (
     <div className="flex flex-col gap-7 md:gap-8">
       {returned === "sucesso" ? (
-        <PaymentNotice tone="info" icon={<CircleCheck strokeWidth={1.75} />} title="Pagamento enviado">
-          Sua assinatura aparece aqui assim que o provedor confirmar.
+        <PaymentNotice tone="info" icon={<CircleCheck strokeWidth={1.75} />} title={t("paymentSentTitle")}>
+          {t("paymentSentBody")}
         </PaymentNotice>
       ) : returned === "cancelado" ? (
-        <PaymentNotice tone="info" icon={<Crown strokeWidth={1.75} />} title="Você não concluiu o pagamento">
-          Nada foi cobrado. Escolha um plano quando quiser.
+        <PaymentNotice tone="info" icon={<Crown strokeWidth={1.75} />} title={t("paymentCanceledTitle")}>
+          {t("paymentCanceledBody")}
         </PaymentNotice>
       ) : null}
 
@@ -124,19 +126,19 @@ export function BillingPage({ initialPlans, initialSubscription, initialInvoices
       {sub.lifetime ? (
         <ProfileCard
           titleId="pf-vitalicio"
-          title="Acesso vitalício"
-          subtitle="Sua conta tem acesso completo ao Sinapse, sem cobrança."
+          title={t("lifetimeTitle")}
+          subtitle={t("lifetimeSubtitle")}
         >
           <p className="m-0 flex items-center gap-2 text-ink-muted [&_svg]:size-5">
             <InfinityIcon aria-hidden strokeWidth={1.75} />
-            Nada para pagar nem renovar.
+            {t("lifetimeBody")}
           </p>
         </ProfileCard>
       ) : (
         <ProfileCard
           titleId="pf-plano"
-          title="Plano"
-          subtitle="Cancele quando quiser. O acesso continua até o fim do período pago."
+          title={t("planTitle")}
+          subtitle={t("planSubtitle")}
         >
           <PlanOptions
             plans={plans}
@@ -164,7 +166,7 @@ export function BillingPage({ initialPlans, initialSubscription, initialInvoices
       {canCancel ? (
         <div className="flex max-md:justify-center">
           <Button variant="danger" size="sm" onClick={goPortal}>
-            Cancelar assinatura
+            {t("cancelSubscription")}
           </Button>
         </div>
       ) : null}
@@ -174,13 +176,16 @@ export function BillingPage({ initialPlans, initialSubscription, initialInvoices
 
 /** O aviso do topo para cada situação (telas 27 e 28; teste grátis e sem assinatura, sem tela). */
 function StatusNotice({ sub, timeZone }: { sub: Subscription; timeZone: string }) {
+  const t = useTranslations("billing");
+  const f = useFormat();
   if (sub.lifetime) return null;
 
   if (sub.status === "PAST_DUE") {
     return (
-      <PaymentNotice role="alert" icon={<TriangleAlert strokeWidth={1.75} />} title="Não conseguimos cobrar seu cartão">
-        Atualize a forma de pagamento{sub.graceUntil ? ` até ${shortDate(sub.graceUntil, timeZone)}` : ""} para não
-        perder o acesso aos seus decks.
+      <PaymentNotice role="alert" icon={<TriangleAlert strokeWidth={1.75} />} title={t("pastDueTitle")}>
+        {sub.graceUntil
+          ? t("pastDueBodyUntil", { date: f.billingShortDate(sub.graceUntil, timeZone) })
+          : t("pastDueBody")}
       </PaymentNotice>
     );
   }
@@ -188,22 +193,22 @@ function StatusNotice({ sub, timeZone }: { sub: Subscription; timeZone: string }
   if (sub.status === "TRIALING") {
     return (
       <PaymentNotice tone="info" icon={<Crown strokeWidth={1.75} />} title={
-        sub.trialEndsAt ? `Seu teste grátis vai até ${longDate(sub.trialEndsAt, timeZone)}` : "Você está no teste grátis"
+        sub.trialEndsAt ? t("trialUntil", { date: f.billingDate(sub.trialEndsAt, timeZone) }) : t("trialing")
       }>
-        Assine quando quiser: seus decks e seu progresso continuam.
+        {t("trialBody")}
       </PaymentNotice>
     );
   }
 
   if (sub.status === "EXPIRED" || sub.status === "NONE") {
     const title = sub.plan
-      ? "Sua assinatura terminou"
+      ? t("ended")
       : sub.trialEndsAt
-        ? "Seu teste grátis terminou"
-        : "Você ainda não assina o Sinapse";
+        ? t("trialEnded")
+        : t("neverSubscribed");
     return (
       <PaymentNotice icon={<Crown strokeWidth={1.75} />} title={title}>
-        Seus decks continuam salvos. Assine para voltar a estudar e importar novos arquivos.
+        {t("endedBody")}
       </PaymentNotice>
     );
   }

@@ -4,29 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
-/**
- * Prompt para a pessoa pedir a uma IA o arquivo no formato que a importação lê
- * (`sinapse-api`, `PatternPairExtractor`): "P:" abre a pergunta, "R:" abre a resposta, e as
- * linhas de baixo continuam a resposta (viram parágrafos no card). Ao mudar o formato aceito
- * pela API, atualize este texto.
+/*
+ * O prompt (decks.importPrompt, nos três idiomas) pede à IA o arquivo no formato que a importação
+ * lê (`sinapse-api`, `PatternPairExtractor`): o marcador da pergunta ("P:", "Pregunta:",
+ * "Question:") abre o card, o da resposta ("R:", "Respuesta:", "Answer:") abre a resposta, e as
+ * linhas de baixo continuam a resposta (viram parágrafos no card). Ao mudar o formato aceito pela
+ * API, atualize os três textos.
  */
-export const IMPORT_PROMPT = `Transforme o meu resumo (abaixo) em flashcards para estudo.
-
-Formato, seguido à risca:
-- Cada card começa com uma linha "P: " com a pergunta, em uma linha só.
-- Na linha seguinte, "R: " com a resposta. Se ela tiver mais de um parágrafo ou uma lista, continue nas linhas de baixo, sem repetir "R:". Numere listas como 1), 2), 3).
-- Deixe uma linha em branco entre um card e outro.
-- Nada fora dos cards: sem título, introdução ou comentários. Sem markdown (nada de **, # ou tabelas).
-
-Conteúdo:
-- Um conceito por card, com pergunta clara e resposta direta.
-- Use só o que está no resumo e cubra todos os pontos importantes.
-
-Entregue como arquivo PDF. Se não puder gerar arquivo, mostre só o texto, para eu colar num documento e salvar em PDF.
-
-Meu resumo:
-[cole ou anexe seu resumo aqui]`;
 
 async function copyText(text: string) {
   try {
@@ -54,12 +40,14 @@ async function copyText(text: string) {
 export function ImportPromptNotice({ className }: { className?: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const t = useTranslations("decks");
+  const prompt = t("importPrompt");
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   async function onCopy() {
     try {
-      await copyText(IMPORT_PROMPT);
+      await copyText(prompt);
       setStatus("copied");
     } catch {
       setStatus("error");
@@ -71,24 +59,23 @@ export function ImportPromptNotice({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       <p className="m-0 font-sans text-body text-ink-muted">
-        Mas você pode pedir para a sua IA preferida montar o arquivo certo para o deck. Copie o prompt abaixo e
-        mande junto com o seu resumo.
+        {t("promptIntro")}
       </p>
 
       <div className="flex flex-col rounded-md border border-line bg-bg">
         <pre
           tabIndex={0}
-          aria-label="Prompt para a IA"
+          aria-label={t("promptLabel")}
           className="m-0 max-h-40 overflow-y-auto overscroll-contain px-3 py-[10px] font-sans text-[13px] leading-[18px] text-ink-muted whitespace-pre-wrap break-words [scrollbar-width:thin]"
         >
-          {IMPORT_PROMPT}
+          {prompt}
         </pre>
         <div className="flex items-center justify-between gap-3 px-2 py-2 border-t border-line">
           <span aria-live="polite" className="pl-1 font-sans font-medium text-[12px] leading-4 text-ink-muted">
             {status === "copied"
-              ? "Prompt copiado."
+              ? t("promptCopied")
               : status === "error"
-                ? "Não foi possível copiar. Selecione o texto acima e copie."
+                ? t("copyFailed")
                 : null}
           </span>
           <Button
@@ -97,13 +84,13 @@ export function ImportPromptNotice({ className }: { className?: string }) {
             onClick={onCopy}
             iconLeft={status === "copied" ? <Check strokeWidth={1.75} /> : <Copy strokeWidth={1.75} />}
           >
-            {status === "copied" ? "Copiado" : "Copiar prompt"}
+            {status === "copied" ? t("copied") : t("copyPrompt")}
           </Button>
         </div>
       </div>
 
       <p className="m-0 font-sans font-medium text-[14px] leading-5 text-ink">
-        Depois é só enviar aqui embaixo o arquivo que ela criar.
+        {t("promptOutro")}
       </p>
     </div>
   );

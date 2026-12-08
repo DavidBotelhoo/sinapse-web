@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 export type ThemeValue = "light" | "dark";
@@ -16,6 +17,7 @@ export type ThemeToggleProps = {
 export function ThemeToggle({ onChange, className }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const t = useTranslations("theme");
   useEffect(() => {
     // Guarda contra hydration mismatch do next-themes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -33,7 +35,7 @@ export function ThemeToggle({ onChange, className }: ThemeToggleProps) {
   return (
     <div
       role="radiogroup"
-      aria-label="Tema"
+      aria-label={t("label")}
       data-value={mounted ? current : undefined}
       className={cn(
         "relative grid grid-cols-2 p-1 rounded-md bg-surface-2",
@@ -63,7 +65,8 @@ function ThemeOption({
   current: "light" | "dark" | null;
   onSelect: () => void;
 }) {
-  const label = value === "light" ? "Claro" : "Escuro";
+  const t = useTranslations("theme");
+  const label = value === "light" ? t("light") : t("dark");
   const Icon = value === "light" ? Sun : Moon;
   const selected = current === value;
   return (

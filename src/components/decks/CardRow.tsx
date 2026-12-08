@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import { StatusPill } from "./StatusPill";
 import type { CardItem } from "@/lib/api/cards";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type CardRowProps = {
   index: number;
@@ -21,6 +22,7 @@ export type CardRowProps = {
  * Celular: situação, pergunta e resposta empilhadas. Na prévia da Comunidade não há situação.
  */
 export function CardRow({ index, card, showAnswers, canEdit, onEdit, editButtonId, className }: CardRowProps) {
+  const t = useTranslations("decks");
   const status = card.status;
   return (
     <div
@@ -62,7 +64,7 @@ export function CardRow({ index, card, showAnswers, canEdit, onEdit, editButtonI
         {showAnswers ? (
           card.answer
         ) : (
-          <span aria-label="Resposta escondida" className="inline-flex gap-1">
+          <span aria-label={t("answerHidden")} className="inline-flex gap-1">
             <span className="inline-block h-3 w-16 rounded-sm bg-surface-2" />
             <span className="inline-block h-3 w-28 rounded-sm bg-surface-2" />
           </span>
@@ -73,7 +75,7 @@ export function CardRow({ index, card, showAnswers, canEdit, onEdit, editButtonI
         <button
           id={editButtonId}
           type="button"
-          aria-label="Editar card"
+          aria-label={t("editCard")}
           onClick={onEdit}
           className={cn(
             "col-start-2 row-start-1 row-span-2 md:row-span-1 md:col-start-5 md:-mt-[6px]",

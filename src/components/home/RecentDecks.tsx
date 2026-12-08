@@ -4,9 +4,9 @@ import { Tag } from "@/components/ui/Tag";
 import { ProgressBar } from "@/components/ui/StatCard";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import type { components } from "@/lib/api/schema";
-import { cardsLabel } from "@/components/study/format";
 import { cn } from "@/lib/cn";
-import { relativeStudied } from "./dates";
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/i18n/format";
 
 type DeckListItem = components["schemas"]["DeckListItemDto"];
 
@@ -25,15 +25,17 @@ function RecentDeckCard({
   timeZone: string;
   className?: string;
 }) {
+  const t = useTranslations("home");
+  const f = useFormat();
   const subject = deck.subjects[0];
   const more = deck.subjects.length - 1;
   // Deck da comunidade mostra o dono; o próprio, quando foi estudado.
   const second = deck.isMine
     ? deck.lastStudiedAt
-      ? { icon: Clock, text: relativeStudied(deck.lastStudiedAt, today, timeZone) }
+      ? { icon: Clock, text: f.studied(deck.lastStudiedAt, today, timeZone) }
       : null
     : deck.owner
-      ? { icon: Users, text: `por ${deck.owner.firstName}` }
+      ? { icon: Users, text: t("byOwner", { name: deck.owner.firstName }) }
       : null;
 
   return (
@@ -48,14 +50,14 @@ function RecentDeckCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap gap-[6px]">
-          <Tag>{deck.year}º ano</Tag>
+          <Tag>{f.year(deck.year)}</Tag>
           {subject ? <Tag tone="brand">{subject.name}</Tag> : null}
           {more > 0 ? <Tag>+{more}</Tag> : null}
         </div>
         {deck.isFavorite ? (
           <span className="grid place-items-center size-control-sm -m-2 text-accent-ink [&_svg]:size-5">
             <Star aria-hidden strokeWidth={1.75} fill="currentColor" />
-            <span className="sr-only">Favorito</span>
+            <span className="sr-only">{t("favorite")}</span>
           </span>
         ) : null}
       </div>
@@ -65,7 +67,7 @@ function RecentDeckCard({
       <div className="flex flex-wrap gap-x-3 gap-y-1 font-sans font-medium text-[13px] leading-[18px] text-ink-muted [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1 [&_svg]:size-[15px] max-md:[&_svg]:hidden">
         <span>
           <Layers aria-hidden strokeWidth={1.75} />
-          {cardsLabel(deck.cardCount)}
+          {f.cards(deck.cardCount)}
         </span>
         {second ? (
           <span>
@@ -73,9 +75,9 @@ function RecentDeckCard({
             {second.text}
           </span>
         ) : null}
-        <span className="max-md:hidden! tabular-nums">{deck.masteryPct}% dominado</span>
+        <span className="max-md:hidden! tabular-nums">{t("mastered", { pct: deck.masteryPct })}</span>
       </div>
-      <ProgressBar value={deck.masteryPct} label={`${deck.masteryPct}% dominado`} className="md:mt-1" />
+      <ProgressBar value={deck.masteryPct} label={t("mastered", { pct: deck.masteryPct })} className="md:mt-1" />
     </Link>
   );
 }
@@ -90,6 +92,7 @@ export function RecentDecks({
   today: string;
   timeZone: string;
 }) {
+  const t = useTranslations("home");
   if (decks.length === 0) return null;
   return (
     <section aria-labelledby="home-recentes" className="flex flex-col gap-1 md:gap-2">
@@ -98,7 +101,7 @@ export function RecentDecks({
           id="home-recentes"
           className="m-0 font-display font-semibold text-[20px] leading-[26px] md:text-[22px] md:leading-7 text-ink"
         >
-          Últimos decks estudados
+          {t("recentTitle")}
         </h2>
         <ButtonLink
           href="/flashcards"
@@ -106,7 +109,7 @@ export function RecentDecks({
           size="sm"
           className="max-md:px-2 [&_svg]:size-[18px]"
         >
-          Ver todos
+          {t("seeAll")}
           <ArrowRight aria-hidden strokeWidth={1.75} className="max-md:hidden" />
         </ButtonLink>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -9,25 +9,30 @@ import { Dialog } from "@/components/ui/Dialog";
 import { isApiError } from "@/lib/api/base";
 import { useReportDeck, type ReportReason } from "@/lib/api/community";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 const DETAILS_MAX = 500;
 
-const REASONS: ReadonlyArray<{ value: ReportReason; label: string }> = [
-  { value: "WRONG_CONTENT", label: "Conteúdo errado" },
-  { value: "COPYRIGHT", label: "Direitos autorais" },
-  { value: "OFFENSIVE", label: "Ofensivo" },
-  { value: "SPAM", label: "Spam" },
-  { value: "OTHER", label: "Outro" },
-];
+const REASONS = [
+  { value: "WRONG_CONTENT", label: "reasonWrong" },
+  { value: "COPYRIGHT", label: "reasonCopyright" },
+  { value: "OFFENSIVE", label: "reasonOffensive" },
+  { value: "SPAM", label: "reasonSpam" },
+  { value: "OTHER", label: "reasonOther" },
+] as const satisfies ReadonlyArray<{ value: ReportReason; label: string }>;
 
-const schema = z.object({
-  reason: z.enum(["WRONG_CONTENT", "COPYRIGHT", "OFFENSIVE", "SPAM", "OTHER"], {
-    error: "Escolha um motivo.",
-  }),
-  details: z.string().max(DETAILS_MAX, `Use no máximo ${DETAILS_MAX} caracteres.`).optional(),
-});
+type DecksT = (key: "chooseReason" | "maxChars", values?: Record<string, string | number>) => string;
 
-type Values = z.infer<typeof schema>;
+function reportSchema(t: DecksT) {
+  return z.object({
+    reason: z.enum(["WRONG_CONTENT", "COPYRIGHT", "OFFENSIVE", "SPAM", "OTHER"], {
+      error: t("chooseReason"),
+    }),
+    details: z.string().max(DETAILS_MAX, t("maxChars", { max: DETAILS_MAX })).optional(),
+  });
+}
+
+type Values = z.infer<ReturnType<typeof reportSchema>>;
 
 export type ReportDeckDialogProps = {
   open: boolean;
@@ -45,6 +50,9 @@ export function ReportDeckDialog(props: ReportDeckDialogProps) {
 
 function ReportDeckDialogBody({ open, deckId, onClose, onReported }: ReportDeckDialogProps) {
   const formId = useId();
+  const t = useTranslations("decks");
+  const tCommon = useTranslations("common");
+  const schema = useMemo(() => reportSchema(t), [t]);
   const report = useReportDeck();
   const {
     register,
@@ -66,11 +74,11 @@ function ReportDeckDialogBody({ open, deckId, onClose, onReported }: ReportDeckD
         },
         onError: (err) => {
           if (isApiError(err) && err.status === 404) {
-            setError("root", { message: "Este deck não está mais disponível." });
+            setError("root", { message: t("deckUnavailable") });
           } else if (isApiError(err) && err.fields.details) {
             setError("details", { message: err.fields.details });
           } else {
-            setError("root", { message: "Não foi possível enviar a denúncia. Tente de novo." });
+            setError("root", { message: t("reportError") });
           }
         },
       },
@@ -81,15 +89,15 @@ function ReportDeckDialogBody({ open, deckId, onClose, onReported }: ReportDeckD
     <Dialog
       open={open}
       onClose={onClose}
-      title="Denunciar deck"
-      description="A moderação analisa cada denúncia. Quem publicou não fica sabendo quem denunciou."
+      title={t("reportDeck")}
+      description={t("reportBody")}
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={report.isPending}>
-            Cancelar
+            {tCommon("cancel")}
           </Button>
-          <Button type="submit" form={formId} variant="primary" loading={report.isPending} loadingText="Enviando">
-            Enviar denúncia
+          <Button type="submit" form={formId} variant="primary" loading={report.isPending} loadingText={t("sending")}>
+            {t("sendReport")}
           </Button>
         </>
       }
@@ -99,7 +107,7 @@ function ReportDeckDialogBody({ open, deckId, onClose, onReported }: ReportDeckD
           className="m-0 p-0 border-0 grid gap-1"
           aria-describedby={errors.reason ? `${formId}-reason-error` : undefined}
         >
-          <legend className="mb-2 p-0 font-sans font-semibold text-[13px] leading-[18px] text-ink">Motivo</legend>
+          <legend className="mb-2 p-0 font-sans font-semibold text-[13px] leading-[18px] text-ink">{t("reason")}</legend>
           {REASONS.map((r) => (
             <label
               key={r.value}
@@ -119,7 +127,7 @@ function ReportDeckDialogBody({ open, deckId, onClose, onReported }: ReportDeckD
               >
                 <span className="size-2 rounded-full bg-transparent group-has-checked:bg-primary" />
               </span>
-              {r.label}
+              {t(r.label)}
             </label>
           ))}
           {errors.reason ? (
@@ -131,7 +139,7 @@ function ReportDeckDialogBody({ open, deckId, onClose, onReported }: ReportDeckD
 
         <label className="grid gap-[6px]">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="font-sans font-semibold text-[13px] leading-[18px] text-ink">Detalhes (opcional)</span>
+            <span className="font-sans font-semibold text-[13px] leading-[18px] text-ink">{t("detailsOptional")}</span>
             <span className="font-sans font-medium text-[12px] leading-4 tabular-nums text-ink-muted">
               {details.length}/{DETAILS_MAX}
             </span>
@@ -146,7 +154,7 @@ function ReportDeckDialogBody({ open, deckId, onClose, onReported }: ReportDeckD
               "font-sans text-[15px] leading-[22px] text-ink placeholder:text-ink-faint",
               "focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-soft)] focus:outline-0",
             )}
-            placeholder="Conte o que está errado, se quiser."
+            placeholder={t("detailsPlaceholder")}
           />
           {errors.details ? (
             <span role="alert" className="font-sans font-medium text-[13px] leading-[18px] text-danger">

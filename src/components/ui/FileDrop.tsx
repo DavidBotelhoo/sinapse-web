@@ -4,6 +4,7 @@ import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { CloudUpload, CheckCircle2, CircleAlert, X } from "lucide-react";
 import { ProgressBar } from "./StatCard";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
 
 export type FileDropState =
   | { kind: "idle" }
@@ -31,6 +32,7 @@ export function FileDrop({
   className,
 }: FileDropProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("ui");
   const [dragover, setDragover] = useState(false);
 
   function handleFiles(files: FileList | null) {
@@ -77,11 +79,12 @@ export function FileDrop({
             <CloudUpload strokeWidth={1.75} />
           </span>
           <p className="m-0 font-sans font-semibold text-[15px] leading-[22px] text-ink">
-            Arraste seu PDF ou Word aqui, ou{" "}
-            <span className="text-primary underline underline-offset-4">escolha um arquivo</span>
+            {t.rich("dropPrompt", {
+              pick: (chunks) => <span className="text-primary underline underline-offset-4">{chunks}</span>,
+            })}
           </p>
           <p className="m-0 font-sans font-medium text-[12px] leading-4 text-ink-muted">
-            .pdf ou .docx · até {maxMB} MB · uma pergunta e uma resposta por bloco
+            {t("dropHint", { maxMB })}
           </p>
           <input
             ref={inputRef}
@@ -113,8 +116,8 @@ export function FileDrop({
           </span>
           {state.kind === "reading" ? (
             <>
-              <ProgressBar value={state.progress} label="Lendo arquivo" />
-              <Meta tone="muted">Lendo perguntas… {Math.round(state.progress)}%</Meta>
+              <ProgressBar value={state.progress} label={t("readingFile")} />
+              <Meta tone="muted">{t("readingQuestions", { pct: Math.round(state.progress) })}</Meta>
             </>
           ) : state.kind === "readOk" ? (
             <Meta tone="ok">
@@ -131,7 +134,7 @@ export function FileDrop({
         {onCancel ? (
           <button
             type="button"
-            aria-label={state.kind === "reading" ? "Cancelar leitura" : "Remover arquivo"}
+            aria-label={state.kind === "reading" ? t("cancelReading") : t("removeFile")}
             onClick={onCancel}
             className="grid place-items-center size-control-sm rounded-full bg-transparent text-ink-muted cursor-pointer hover:bg-surface-2 hover:text-ink [&_svg]:size-5"
           >

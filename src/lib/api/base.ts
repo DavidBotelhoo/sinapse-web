@@ -1,3 +1,5 @@
+import { documentLocale, translateApiError } from "@/i18n/apiErrors";
+
 export const API_URL =
   typeof window === "undefined"
     ? (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3333")
@@ -15,11 +17,14 @@ export class ApiError extends Error {
   readonly fields: Record<string, string>;
 
   constructor(status: number, body: ApiErrorBody) {
-    super(body.message);
+    // A API responde em português; no navegador, a mensagem e os campos vão para o idioma da tela.
+    const locale = documentLocale();
+    const text = locale ? translateApiError(locale, status, body) : { message: body.message, fields: body.fields ?? {} };
+    super(text.message);
     this.name = "ApiError";
     this.status = status;
     this.code = body.code;
-    this.fields = body.fields ?? {};
+    this.fields = text.fields;
   }
 }
 

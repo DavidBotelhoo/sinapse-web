@@ -1,10 +1,12 @@
 import { Wordmark } from "@/components/app/Wordmark";
 import { ForgotForm } from "@/components/auth/ForgotForm";
 import { ResetForm } from "@/components/auth/ResetForm";
+import { getTranslations } from "next-intl/server";
 
-export const metadata = {
-  title: "Redefinir senha · Sinapse",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("metadata");
+  return { title: t("resetPassword") };
+}
 
 type Props = {
   searchParams: Promise<{ token?: string | string[] }>;
@@ -14,6 +16,7 @@ export default async function RedefinirSenhaPage({ searchParams }: Props) {
   const params = await searchParams;
   const rawToken = params.token;
   const token = Array.isArray(rawToken) ? rawToken[0] : rawToken;
+  const t = await getTranslations("auth");
 
   return (
     <div className="mx-auto w-full max-w-[460px] grid gap-6 p-8 rounded-xl bg-surface shadow-lg">
@@ -22,15 +25,12 @@ export default async function RedefinirSenhaPage({ searchParams }: Props) {
       </div>
       {token ? (
         <>
-          <Header title="Nova senha" subtitle="Escolha uma senha que você vá lembrar." />
+          <Header title={t("resetTitle")} subtitle={t("resetSubtitle")} />
           <ResetForm token={token} />
         </>
       ) : (
         <>
-          <Header
-            title="Esqueci minha senha"
-            subtitle="Digite seu email e vamos mandar um link para você redefinir a senha."
-          />
+          <Header title={t("forgotTitle")} subtitle={t("forgotSubtitle")} />
           <ForgotForm />
         </>
       )}
