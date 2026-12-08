@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   Ellipsis,
   Flag,
-  FileUp,
+  Plus,
   Globe,
   Lock,
   Pencil,
@@ -106,7 +106,7 @@ export function DeckMenu(props: DeckMenuProps) {
           ? { label: "Tornar privado", icon: <Lock strokeWidth={1.75} />, onSelect: props.onTogglePublish }
           : { label: "Publicar na Comunidade", icon: <Globe strokeWidth={1.75} />, onSelect: props.onTogglePublish },
       );
-    if (props.onImportMore) items.push({ label: "Importar mais cards", icon: <FileUp strokeWidth={1.75} />, onSelect: props.onImportMore });
+    if (props.onImportMore) items.push({ label: "Adicionar mais cards", icon: <Plus strokeWidth={1.75} />, onSelect: props.onImportMore });
     if (props.onDelete) items.push({ label: "Excluir deck", icon: <Trash2 strokeWidth={1.75} />, onSelect: props.onDelete, variant: "danger" });
   } else {
     if (props.onRemoveSaved)

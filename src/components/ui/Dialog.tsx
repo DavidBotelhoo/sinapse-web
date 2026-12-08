@@ -51,8 +51,10 @@ export function Dialog({
   useEffect(() => {
     if (!open) return;
     lastFocusRef.current = document.activeElement as HTMLElement | null;
-    // focus first focusable
-    const first = ref.current?.querySelector<HTMLElement>(FOCUSABLE);
+    // Foca o campo marcado com data-autofocus, se houver; se não, o primeiro focável.
+    const first =
+      ref.current?.querySelector<HTMLElement>("[data-autofocus]") ??
+      ref.current?.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus({ preventScroll: true });
     return () => {
       lastFocusRef.current?.focus({ preventScroll: true });

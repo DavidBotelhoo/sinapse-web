@@ -13,7 +13,7 @@ export type CardEditInlineProps = {
   onDelete: () => void;
 };
 
-const textareaClass =
+export const cardTextareaClass =
   "block w-full min-h-16 px-3 py-[10px] rounded-md border border-line-strong bg-surface " +
   "font-sans text-[15px] leading-[22px] text-ink resize-y " +
   "focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-soft)] focus:outline-0";
@@ -71,7 +71,7 @@ export function CardEditInline({
           rows={2}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          className={textareaClass}
+          className={cardTextareaClass}
         />
       </div>
       <div className="grid gap-[6px]">
@@ -83,7 +83,7 @@ export function CardEditInline({
           rows={3}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
-          className={textareaClass}
+          className={cardTextareaClass}
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">
