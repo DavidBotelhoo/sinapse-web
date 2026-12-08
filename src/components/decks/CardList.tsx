@@ -24,7 +24,7 @@ export type CardListProps = {
   deckId: string;
   canEdit: boolean;
   counts?: CardListCounts;
-  /** À direita do título "Cards" ("Importar mais cards", tela 19). */
+  /** À direita do título "Cards" ("Adicionar mais cards", tela 19). */
   headerAction?: React.ReactNode;
 };
 
