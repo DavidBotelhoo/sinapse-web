@@ -14,6 +14,16 @@ export type CardStatus = CardItem["status"];
 export type CardListResponse = components["schemas"]["CardListResponseDto"];
 export type CardListCounts = components["schemas"]["CardListCountsDto"];
 
+export type CardImage = components["schemas"]["CardImageDto"];
+
+/** Card novo: a pergunta pode ficar vazia se tiver imagem. */
+export type NewCardInput = {
+  question: string;
+  answer: string;
+  questionImageId?: string | null;
+  answerImageId?: string | null;
+};
+
 export type CardListFilterStatus = "all" | "due" | "new" | "mastered";
 
 export type CardListFilters = {
@@ -59,18 +69,10 @@ export function useCardsQuery(filters: CardListFilters, enabled = true) {
 export function useCreateCard() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({
-      deckId,
-      question,
-      answer,
-    }: {
-      deckId: string;
-      question: string;
-      answer: string;
-    }) => {
+    mutationFn: async ({ deckId, ...card }: NewCardInput & { deckId: string }) => {
       const { data } = await api.POST("/v1/decks/{id}/cards", {
         params: { path: { id: deckId } },
-        body: { question, answer },
+        body: card,
       });
       if (!data) throw new Error("criar card vazio");
       return { deckId, card: data };
@@ -96,7 +98,7 @@ export function useCreateCards() {
       onCreated,
     }: {
       deckId: string;
-      cards: ReadonlyArray<{ question: string; answer: string }>;
+      cards: ReadonlyArray<NewCardInput>;
       onCreated?: (count: number) => void;
     }) => {
       let created = 0;
@@ -127,20 +129,24 @@ export function useUpdateCard() {
     mutationFn: async ({
       deckId,
       id,
-      question,
-      answer,
+      ...changes
     }: {
       deckId: string;
       id: string;
       question?: string;
       answer?: string;
+      /** null tira a imagem; ausente, não muda. */
+      questionImageId?: string | null;
+      answerImageId?: string | null;
     }) => {
-      const body: Record<string, string> = {};
-      if (question !== undefined) body.question = question;
-      if (answer !== undefined) body.answer = answer;
+      const body: components["schemas"]["UpdateCardDto"] = {};
+      if (changes.question !== undefined) body.question = changes.question;
+      if (changes.answer !== undefined) body.answer = changes.answer;
+      if (changes.questionImageId !== undefined) body.questionImageId = changes.questionImageId;
+      if (changes.answerImageId !== undefined) body.answerImageId = changes.answerImageId;
       const { data } = await api.PATCH("/v1/cards/{id}", {
         params: { path: { id } },
-        body: body as components["schemas"]["UpdateCardDto"],
+        body,
       });
       if (!data) throw new Error("atualizar card vazio");
       return { deckId, card: data };
@@ -163,4 +169,17 @@ export function useDeleteCard() {
       qc.invalidateQueries({ queryKey: ["deck", deckId] });
     },
   });
+}
+
+/**
+ * Envia uma imagem de card (solta até um card usar o id). Erros chegam como ApiError, com a
+ * renovação de sessão do cliente.
+ */
+export async function uploadCardImage(file: File): Promise<CardImage> {
+  const form = new FormData();
+  form.append("file", file);
+  // Com FormData, o navegador define o Content-Type com o boundary.
+  const { data } = await api.POST("/v1/card-images", { body: form as unknown as { file: string } });
+  if (!data) throw new Error("POST /v1/card-images vazio");
+  return data;
 }

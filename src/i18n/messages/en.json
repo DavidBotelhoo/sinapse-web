@@ -177,7 +177,15 @@
     "previousPage": "Previous page",
     "nextPage": "Next page",
     "pageN": "Page {n}",
-    "pageOf": "{page} of {total}"
+    "pageOf": "{page} of {total}",
+    "enlargeImage": "Enlarge image",
+    "imageViewer": "Enlarged image",
+    "closeImage": "Close image",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetZoom": "Fit to screen",
+    "questionImage": "Question image",
+    "answerImage": "Answer image"
   },
   "home": {
     "metaTitle": "Home · Sinapse",
@@ -469,7 +477,7 @@
     "newCardsList": "New cards",
     "draftLabel": "Card {n}",
     "removeDraft": "Remove card {n}",
-    "draftIncomplete": "Fill in the question and the answer, or remove this card.",
+    "draftIncomplete": "Fill in the question and the answer (text or image), or remove this card.",
     "addAnother": "Add another card",
     "addAnotherShortcut": "{key} + Enter adds another card",
     "cardsStep": "Cards",
@@ -479,9 +487,19 @@
     "fromFile": "From the file",
     "editDraft": "Edit card {n}",
     "doneEditing": "Done",
-    "draftNoQuestion": "Write the question, or remove this card.",
+    "draftNoQuestion": "Write the question (or add an image), or remove this card.",
     "missingCards": "Write a card or import a file to get started.",
-    "cardsRange": "Cards {from}–{to} of {total}"
+    "cardsRange": "Cards {from}–{to} of {total}",
+    "addImage": "Add image",
+    "addImageHint": "or paste or drop it here",
+    "replaceImage": "Replace",
+    "removeImage": "Remove",
+    "imageUploading": "Uploading image…",
+    "imageFormat": "Use a JPG, PNG or WebP image.",
+    "imageTooLarge": "The image must be 10 MB or smaller.",
+    "imageUploadFailed": "We couldn't upload the image. Try again.",
+    "waitImages": "Wait for the images to finish uploading.",
+    "missingImages": "Waiting for the images to finish uploading…"
   },
   "billing": {
     "inactiveTitle": "Your subscription isn't active",

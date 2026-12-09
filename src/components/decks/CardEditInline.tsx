@@ -3,13 +3,25 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import type { CardImage } from "@/lib/api/cards";
+import { CardSideField } from "./CardSideField";
 import { useTranslations } from "next-intl";
+
+/** O que mudou: imagem `null` sai do card; ausente, fica como estava. */
+export type CardEditValues = {
+  question: string;
+  answer: string;
+  questionImageId?: string | null;
+  answerImageId?: string | null;
+};
 
 export type CardEditInlineProps = {
   initialQuestion: string;
   initialAnswer: string;
+  initialQuestionImage?: CardImage | null;
+  initialAnswerImage?: CardImage | null;
   saving?: boolean;
-  onSave: (values: { question: string; answer: string }) => void;
+  onSave: (values: CardEditValues) => void;
   onCancel: () => void;
   onDelete: () => void;
 };
@@ -26,6 +38,8 @@ export const cardTextareaClass =
 export function CardEditInline({
   initialQuestion,
   initialAnswer,
+  initialQuestionImage = null,
+  initialAnswerImage = null,
   saving,
   onSave,
   onCancel,
@@ -33,12 +47,24 @@ export function CardEditInline({
 }: CardEditInlineProps) {
   const [question, setQuestion] = useState(initialQuestion);
   const [answer, setAnswer] = useState(initialAnswer);
+  const [questionImage, setQuestionImage] = useState<CardImage | null>(initialQuestionImage);
+  const [answerImage, setAnswerImage] = useState<CardImage | null>(initialAnswerImage);
+  const [uploading, setUploading] = useState({ question: false, answer: false });
+  const busy = uploading.question || uploading.answer;
   const questionRef = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const t = useTranslations("decks");
   const tUi = useTranslations("ui");
   const tCommon = useTranslations("common");
-  const dirty = question.trim() !== initialQuestion || answer.trim() !== initialAnswer;
+  const questionImageChanged = (questionImage?.id ?? null) !== (initialQuestionImage?.id ?? null);
+  const answerImageChanged = (answerImage?.id ?? null) !== (initialAnswerImage?.id ?? null);
+  const dirty =
+    question.trim() !== initialQuestion ||
+    answer.trim() !== initialAnswer ||
+    questionImageChanged ||
+    answerImageChanged;
+  // Pergunta: texto, imagem ou os dois.
+  const hasQuestion = question.trim() !== "" || questionImage !== null;
 
   useEffect(() => {
     const el = questionRef.current;
@@ -48,8 +74,13 @@ export function CardEditInline({
   }, []);
 
   function submit() {
-    if (!question.trim()) return;
-    onSave({ question: question.trim(), answer: answer.trim() });
+    if (!hasQuestion || busy) return;
+    onSave({
+      question: question.trim(),
+      answer: answer.trim(),
+      ...(questionImageChanged ? { questionImageId: questionImage?.id ?? null } : {}),
+      ...(answerImageChanged ? { answerImageId: answerImage?.id ?? null } : {}),
+    });
   }
 
   return (
@@ -65,31 +96,43 @@ export function CardEditInline({
       }}
       className="flex flex-col gap-3 p-4 bg-bg"
     >
-      <div className="grid gap-[6px]">
-        <label htmlFor={`${id}-q`} className="font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-          {tUi("question")}
-        </label>
+      <CardSideField
+        inputId={`${id}-q`}
+        label={tUi("question")}
+        imageAlt={tUi("questionImage")}
+        image={questionImage}
+        onImageChange={setQuestionImage}
+        onBusyChange={(b) => setUploading((u) => ({ ...u, question: b }))}
+        disabled={saving}
+      >
         <textarea
           id={`${id}-q`}
           ref={questionRef}
           rows={2}
+          maxLength={4000}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           className={cardTextareaClass}
         />
-      </div>
-      <div className="grid gap-[6px]">
-        <label htmlFor={`${id}-a`} className="font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-          {tUi("answer")}
-        </label>
+      </CardSideField>
+      <CardSideField
+        inputId={`${id}-a`}
+        label={tUi("answer")}
+        imageAlt={tUi("answerImage")}
+        image={answerImage}
+        onImageChange={setAnswerImage}
+        onBusyChange={(b) => setUploading((u) => ({ ...u, answer: b }))}
+        disabled={saving}
+      >
         <textarea
           id={`${id}-a`}
           rows={3}
+          maxLength={8000}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           className={cardTextareaClass}
         />
-      </div>
+      </CardSideField>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="danger"
@@ -107,7 +150,7 @@ export function CardEditInline({
           variant="primary"
           size="sm"
           onClick={submit}
-          disabled={!dirty || !question.trim() || saving}
+          disabled={!dirty || !hasQuestion || busy || saving}
           loading={saving}
           loadingText={tCommon("saving")}
         >

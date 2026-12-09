@@ -325,6 +325,22 @@ export interface paths {
         patch: operations["CardsController_update"];
         trace?: never;
     };
+    "/v1/card-images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CardImagesController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/imports": {
         parameters: {
             query?: never;
@@ -971,12 +987,32 @@ export interface components {
             /** @description Opcional. Espacos nas pontas sao cortados; vazio vira null. */
             details?: string | null;
         };
+        CardImageDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description Versao grande (WebP, ate 2048 px no lado maior). */
+            url: string;
+            /** @description Miniatura (WebP, ate 320 px), para o verso e as listas. */
+            thumbUrl: string;
+            /**
+             * @description Largura da versao grande.
+             * @example 1600
+             */
+            width: number;
+            /**
+             * @description Altura da versao grande.
+             * @example 1200
+             */
+            height: number;
+        };
         CardItemDto: {
             id: string;
             /** @example 1 */
             position: number;
             question: string;
             answer: string;
+            questionImage: components["schemas"]["CardImageDto"] | null;
+            answerImage: components["schemas"]["CardImageDto"] | null;
             /** @enum {string} */
             status: "NEW" | "DUE_TODAY" | "OVERDUE" | "SCHEDULED" | "MASTERED";
             /** @description So quando SCHEDULED. */
@@ -994,12 +1030,34 @@ export interface components {
             counts: components["schemas"]["CardListCountsDto"];
         };
         CreateCardDto: {
+            /** @description Pode ficar vazia se houver questionImageId. */
             question: string;
             answer: string;
+            /**
+             * Format: uuid
+             * @description Id de POST /card-images. Imagem que esta no lugar sai do card e, solta, e apagada em 24 h.
+             */
+            questionImageId?: string | null;
+            /**
+             * Format: uuid
+             * @description Id de POST /card-images. Imagem que esta no lugar sai do card e, solta, e apagada em 24 h.
+             */
+            answerImageId?: string | null;
         };
         UpdateCardDto: {
+            /** @description Pode ficar vazia se o card tiver imagem na pergunta. */
             question?: string;
             answer?: string;
+            /**
+             * Format: uuid
+             * @description Id de POST /card-images. Imagem que esta no lugar sai do card e, solta, e apagada em 24 h. null tira a imagem; ausente, nao muda.
+             */
+            questionImageId?: string | null;
+            /**
+             * Format: uuid
+             * @description Id de POST /card-images. Imagem que esta no lugar sai do card e, solta, e apagada em 24 h. null tira a imagem; ausente, nao muda.
+             */
+            answerImageId?: string | null;
         };
         ImportCreatedDto: {
             id: string;
@@ -1123,6 +1181,8 @@ export interface components {
             deckId: string;
             question: string;
             answer: string;
+            questionImage: components["schemas"]["CardImageDto"] | null;
+            answerImage: components["schemas"]["CardImageDto"] | null;
             /** @example 2 */
             year: number;
             subjects: components["schemas"]["DeckSubjectDto"][];
@@ -1228,6 +1288,8 @@ export interface components {
             deckId: string;
             question: string;
             answer: string;
+            questionImage: components["schemas"]["CardImageDto"] | null;
+            answerImage: components["schemas"]["CardImageDto"] | null;
             /** @example 2 */
             year: number;
             subjects: components["schemas"]["DeckSubjectDto"][];
@@ -1418,6 +1480,8 @@ export interface components {
             position: number;
             question: string;
             answer: string;
+            questionImage: components["schemas"]["CardImageDto"] | null;
+            answerImage: components["schemas"]["CardImageDto"] | null;
         };
         CommunityDeckDetailDto: {
             /** Format: uuid */
@@ -2765,6 +2829,92 @@ export interface operations {
             };
             /** @description CARD_NOT_FOUND (so o dono edita) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CardImagesController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPG, PNG ou WebP, ate 10 MB e 40 megapixels.
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Imagem solta: passe o id em questionImageId/answerImageId ao criar ou editar um card. Sem card em 24 h, ela e apagada. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardImageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /**
+             * @description SUBSCRIPTION_REQUIRED
+             *
+             *     SUBSCRIPTION_REQUIRED: sem assinatura ativa (conta so leitura).
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description CARD_IMAGE_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description CARD_IMAGE_FORMAT */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description TOO_MANY_REQUESTS: ate 30 envios por minuto. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

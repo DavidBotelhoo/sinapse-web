@@ -1,19 +1,27 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { flushSync } from "react-dom";
 import { Check, Pencil, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { Pagination } from "@/components/ui/Pagination";
 import { cn } from "@/lib/cn";
+import type { CardImage } from "@/lib/api/cards";
 import { cardTextareaClass } from "./CardEditInline";
+import { CardSideField } from "./CardSideField";
 import { useTranslations } from "next-intl";
 
 export type CardDraft = {
   key: string;
   question: string;
   answer: string;
+  questionImage?: CardImage | null;
+  answerImage?: CardImage | null;
+  /** Imagem sendo enviada em cada lado (o salvar espera). */
+  uploadingQuestion?: boolean;
+  uploadingAnswer?: boolean;
   /** Veio de um arquivo importado (chave do arquivo na tela). Pode ficar sem resposta, como na importação. */
   fileKey?: string;
   /** Mostrado como linha de leitura, com o botão de editar (os cards vindos de arquivo começam assim). */
@@ -28,13 +36,39 @@ export function newDraft(patch?: Partial<Omit<CardDraft, "key">>): CardDraft {
   return { key: `draft-${draftSeq}`, question: "", answer: "", ...patch };
 }
 
+/** Tem algo escrito ou alguma imagem (o card em branco é ignorado ao salvar). */
 export function draftHasText(d: CardDraft) {
-  return d.question.trim() !== "" || d.answer.trim() !== "";
+  return (
+    d.question.trim() !== "" ||
+    d.answer.trim() !== "" ||
+    Boolean(d.questionImage || d.answerImage || d.uploadingQuestion || d.uploadingAnswer)
+  );
 }
 
-/** Pronto para salvar: com pergunta e resposta. O card do arquivo pode ficar sem resposta. */
+const hasQuestion = (d: CardDraft) => d.question.trim() !== "" || Boolean(d.questionImage);
+const hasAnswer = (d: CardDraft) => d.answer.trim() !== "" || Boolean(d.answerImage);
+
+/**
+ * Pronto para salvar: pergunta e resposta, cada uma com texto, imagem ou os dois. O card do
+ * arquivo pode ficar sem resposta.
+ */
 export function draftComplete(d: CardDraft) {
-  return d.question.trim() !== "" && (d.answer.trim() !== "" || Boolean(d.fileKey));
+  return hasQuestion(d) && (hasAnswer(d) || Boolean(d.fileKey));
+}
+
+/** Alguma imagem ainda subindo: o salvar espera. */
+export function draftsUploading(drafts: ReadonlyArray<CardDraft>) {
+  return drafts.some((d) => d.uploadingQuestion || d.uploadingAnswer);
+}
+
+/** O card no formato da API (texto e ids das imagens). */
+export function draftToCard(d: CardDraft) {
+  return {
+    question: d.question.trim(),
+    answer: d.answer.trim(),
+    questionImageId: d.questionImage?.id ?? null,
+    answerImageId: d.answerImage?.id ?? null,
+  };
 }
 
 /** Os cards com texto pela metade ficam marcados; o primeiro deles volta (aberto) para o foco. */
@@ -116,6 +150,13 @@ export function ManualCardsEditor({
   // Só no navegador (modal em portal; página client): dá para ler o navigator direto.
   const [isMac] = useState(() => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform));
   const listTopRef = useRef<HTMLDivElement>(null);
+  // Os envios de imagem terminam depois: a alteração vai sobre a lista mais recente, não a do clique.
+  const draftsRef = useRef(drafts);
+  const onChangeRef = useRef(onChange);
+  useLayoutEffect(() => {
+    draftsRef.current = drafts;
+    onChangeRef.current = onChange;
+  });
 
   // Sem paginação, uma página com tudo. A página pedida pode ter sobrado (cards removidos): fica na última.
   const pageSize = pagination?.pageSize ?? Math.max(drafts.length, 1);
@@ -129,8 +170,10 @@ export function ManualCardsEditor({
     listTopRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
-  function update(key: string, patch: Partial<Pick<CardDraft, "question" | "answer">>) {
-    onChange(drafts.map((d) => (d.key === key ? { ...d, ...patch, invalid: false } : d)));
+  function update(key: string, patch: Partial<Omit<CardDraft, "key">>) {
+    const next = draftsRef.current.map((d) => (d.key === key ? { ...d, ...patch, invalid: false } : d));
+    draftsRef.current = next;
+    onChangeRef.current(next);
   }
 
   function setCollapsed(key: string, collapsed: boolean) {
@@ -185,7 +228,7 @@ export function ManualCardsEditor({
             const qId = `${id}-${draft.key}-q`;
             const aId = `${id}-${draft.key}-a`;
             const errId = `${id}-${draft.key}-err`;
-            const missingAnswer = Boolean(draft.fileKey) && !draft.answer.trim();
+            const missingAnswer = Boolean(draft.fileKey) && !hasAnswer(draft);
             const removeButton = canRemove ? (
               <Button
                 variant="ghost"
@@ -225,7 +268,7 @@ export function ManualCardsEditor({
                       size="sm"
                       iconLeft={<Check strokeWidth={1.75} className="size-[18px]" />}
                       onClick={() => setCollapsed(draft.key, true)}
-                      disabled={disabled || !draft.question.trim()}
+                      disabled={disabled || !hasQuestion(draft)}
                       className="-my-1"
                     >
                       {t("doneEditing")}
@@ -247,17 +290,23 @@ export function ManualCardsEditor({
                   )}
                 >
                   {header}
-                  <p className="m-0 font-sans font-semibold text-[15px] leading-[22px] text-ink whitespace-pre-line">
-                    {draft.question}
-                  </p>
+                  <div className="flex items-start gap-3">
+                    {draft.questionImage ? <DraftThumb image={draft.questionImage} /> : null}
+                    <p className="m-0 min-w-0 font-sans font-semibold text-[15px] leading-[22px] text-ink whitespace-pre-line">
+                      {draft.question.trim() ? draft.question : tUi("questionImage")}
+                    </p>
+                  </div>
                   {missingAnswer ? (
                     <p className="m-0 font-sans font-semibold text-[14px] leading-5 text-warning">
                       {t("noAnswerInFile")}
                     </p>
                   ) : (
-                    <p className="m-0 font-sans text-[15px] leading-[22px] text-ink-muted whitespace-pre-line">
-                      {draft.answer}
-                    </p>
+                    <div className="flex items-start gap-3">
+                      {draft.answerImage ? <DraftThumb image={draft.answerImage} /> : null}
+                      <p className="m-0 min-w-0 font-sans text-[15px] leading-[22px] text-ink-muted whitespace-pre-line">
+                        {draft.answer}
+                      </p>
+                    </div>
                   )}
                 </li>
               );
@@ -273,10 +322,15 @@ export function ManualCardsEditor({
                 )}
               >
                 {header}
-                <div className="grid gap-[6px]">
-                  <label htmlFor={qId} className="font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-                    {tUi("question")}
-                  </label>
+                <CardSideField
+                  inputId={qId}
+                  label={tUi("question")}
+                  imageAlt={tUi("questionImage")}
+                  image={draft.questionImage}
+                  onImageChange={(image) => update(draft.key, { questionImage: image })}
+                  onBusyChange={(busy) => update(draft.key, { uploadingQuestion: busy })}
+                  disabled={disabled}
+                >
                   <textarea
                     id={qId}
                     data-field="question"
@@ -288,15 +342,20 @@ export function ManualCardsEditor({
                     onChange={(e) => update(draft.key, { question: e.target.value })}
                     onKeyDown={onKeyDown}
                     disabled={disabled}
-                    aria-invalid={(draft.invalid && !draft.question.trim()) || undefined}
+                    aria-invalid={(draft.invalid && !hasQuestion(draft)) || undefined}
                     aria-describedby={draft.invalid ? errId : undefined}
-                    className={cn(cardTextareaClass, draft.invalid && !draft.question.trim() && "border-danger")}
+                    className={cn(cardTextareaClass, draft.invalid && !hasQuestion(draft) && "border-danger")}
                   />
-                </div>
-                <div className="grid gap-[6px]">
-                  <label htmlFor={aId} className="font-sans font-semibold text-[13px] leading-[18px] text-ink-muted">
-                    {tUi("answer")}
-                  </label>
+                </CardSideField>
+                <CardSideField
+                  inputId={aId}
+                  label={tUi("answer")}
+                  imageAlt={tUi("answerImage")}
+                  image={draft.answerImage}
+                  onImageChange={(image) => update(draft.key, { answerImage: image })}
+                  onBusyChange={(busy) => update(draft.key, { uploadingAnswer: busy })}
+                  disabled={disabled}
+                >
                   <textarea
                     id={aId}
                     data-field="answer"
@@ -306,11 +365,11 @@ export function ManualCardsEditor({
                     onChange={(e) => update(draft.key, { answer: e.target.value })}
                     onKeyDown={onKeyDown}
                     disabled={disabled}
-                    aria-invalid={(draft.invalid && !draft.answer.trim()) || undefined}
+                    aria-invalid={(draft.invalid && !hasAnswer(draft)) || undefined}
                     aria-describedby={draft.invalid ? errId : undefined}
-                    className={cn(cardTextareaClass, draft.invalid && !draft.answer.trim() && "border-danger")}
+                    className={cn(cardTextareaClass, draft.invalid && !hasAnswer(draft) && "border-danger")}
                   />
-                </div>
+                </CardSideField>
                 {draft.invalid ? (
                   <p id={errId} className="m-0 font-sans font-medium text-[13px] leading-[18px] text-danger">
                     {draft.fileKey ? t("draftNoQuestion") : t("draftIncomplete")}
@@ -351,5 +410,19 @@ export function ManualCardsEditor({
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** Miniatura só de leitura, na linha recolhida do card. */
+function DraftThumb({ image }: { image: CardImage }) {
+  return (
+    <Image
+      src={image.thumbUrl}
+      alt=""
+      width={80}
+      height={80}
+      unoptimized
+      className="size-10 shrink-0 rounded-sm border border-line object-cover bg-surface-2"
+    />
   );
 }

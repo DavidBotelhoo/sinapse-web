@@ -297,6 +297,8 @@ export function StudySession({ session }: { session: Session }) {
                 autoFocus
                 question={card.question}
                 answer={card.answer}
+                questionImage={card.questionImage}
+                answerImage={card.answerImage}
                 subject={cardMeta(card, f)}
                 flipped={flipped}
                 onFlip={flip}
@@ -402,6 +404,7 @@ export function StudySession({ session }: { session: Session }) {
               items={summary.toReview.map((c) => ({
                 id: c.id,
                 question: c.question,
+                image: c.questionImage,
                 meta: cardMeta(c, f),
                 due: c.due,
               }))}

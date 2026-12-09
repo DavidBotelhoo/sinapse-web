@@ -177,7 +177,15 @@
     "previousPage": "Página anterior",
     "nextPage": "Página siguiente",
     "pageN": "Página {n}",
-    "pageOf": "{page} de {total}"
+    "pageOf": "{page} de {total}",
+    "enlargeImage": "Ampliar imagen",
+    "imageViewer": "Imagen ampliada",
+    "closeImage": "Cerrar imagen",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "resetZoom": "Ajustar a la pantalla",
+    "questionImage": "Imagen de la pregunta",
+    "answerImage": "Imagen de la respuesta"
   },
   "home": {
     "metaTitle": "Inicio · Sinapse",
@@ -469,7 +477,7 @@
     "newCardsList": "Tarjetas nuevas",
     "draftLabel": "Tarjeta {n}",
     "removeDraft": "Quitar tarjeta {n}",
-    "draftIncomplete": "Completá la pregunta y la respuesta, o quitá esta tarjeta.",
+    "draftIncomplete": "Completá la pregunta y la respuesta (texto o imagen), o quitá esta tarjeta.",
     "addAnother": "Agregar otra tarjeta",
     "addAnotherShortcut": "{key} + Enter agrega otra tarjeta",
     "cardsStep": "Tarjetas",
@@ -479,9 +487,19 @@
     "fromFile": "Del archivo",
     "editDraft": "Editar tarjeta {n}",
     "doneEditing": "Listo",
-    "draftNoQuestion": "Escribí la pregunta, o quitá esta tarjeta.",
+    "draftNoQuestion": "Escribí la pregunta (o agregá una imagen), o quitá esta tarjeta.",
     "missingCards": "Escribí una tarjeta o importá un archivo para empezar.",
-    "cardsRange": "Tarjetas {from}–{to} de {total}"
+    "cardsRange": "Tarjetas {from}–{to} de {total}",
+    "addImage": "Agregar imagen",
+    "addImageHint": "o pegala o arrastrala acá",
+    "replaceImage": "Cambiar",
+    "removeImage": "Quitar",
+    "imageUploading": "Subiendo imagen…",
+    "imageFormat": "Usá una imagen JPG, PNG o WebP.",
+    "imageTooLarge": "La imagen tiene que pesar como máximo 10 MB.",
+    "imageUploadFailed": "No pudimos subir la imagen. Probá de nuevo.",
+    "waitImages": "Esperá a que terminen de subir las imágenes.",
+    "missingImages": "Esperando a que terminen de subir las imágenes…"
   },
   "billing": {
     "inactiveTitle": "Tu suscripción no está activa",
