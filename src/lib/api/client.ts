@@ -49,26 +49,34 @@ async function parseErrorBody(response: Response): Promise<ApiErrorBody> {
   };
 }
 
-const refreshMiddleware: Middleware = {
-  async onResponse({ request, response }) {
-    if (response.status !== 401) return undefined;
+// Cópia de cada requisição com corpo, guardada antes do envio: o fetch consome o corpo da
+// Request, e depois disso `request.clone()` falha ("body already used"). Vale para JSON e
+// para os envios de arquivo com FormData (POST /v1/imports, POST /v1/me/avatar).
+const pendingRetries = new Map<string, Request>();
 
-    const url = new URL(request.url);
-    if (NO_REFRESH_PATHS.has(url.pathname)) return undefined;
-
-    const ok = await refreshOnce();
-    if (!ok) return undefined;
-
-    const retry = await fetch(request.clone());
-    return retry;
+// Um middleware só para renovar e para lançar o erro. Com dois, a ordem importa: o openapi-fetch
+// roda os `onResponse` na ordem inversa do `use()`, e o de erro lançava o 401 antes do de renovação.
+const authAndErrorMiddleware: Middleware = {
+  onRequest({ request, id }) {
+    if (request.body) pendingRetries.set(id, request.clone());
+    return undefined;
   },
-};
+  async onResponse({ request, response, id }) {
+    const saved = pendingRetries.get(id);
+    pendingRetries.delete(id);
 
-const errorMiddleware: Middleware = {
-  async onResponse({ response }) {
-    if (response.ok) return undefined;
-    const body = await parseErrorBody(response);
-    throw new ApiError(response.status, body);
+    let final = response;
+    if (response.status === 401 && !NO_REFRESH_PATHS.has(new URL(request.url).pathname)) {
+      // A clone mantém método, cabeçalhos, `credentials: "include"` e o `signal`.
+      if (await refreshOnce()) final = await fetch(saved ?? request.clone());
+    }
+
+    if (!final.ok) throw new ApiError(final.status, await parseErrorBody(final));
+    return final === response ? undefined : final;
+  },
+  onError({ id }) {
+    pendingRetries.delete(id);
+    return undefined;
   },
 };
 
@@ -77,5 +85,4 @@ export const api = createClient<paths>({
   credentials: "include",
 });
 
-api.use(refreshMiddleware);
-api.use(errorMiddleware);
+api.use(authAndErrorMiddleware);
