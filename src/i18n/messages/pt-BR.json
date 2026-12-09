@@ -177,7 +177,15 @@
     "previousPage": "Página anterior",
     "nextPage": "Próxima página",
     "pageN": "Página {n}",
-    "pageOf": "{page} de {total}"
+    "pageOf": "{page} de {total}",
+    "enlargeImage": "Ampliar imagem",
+    "imageViewer": "Imagem ampliada",
+    "closeImage": "Fechar imagem",
+    "zoomIn": "Aumentar zoom",
+    "zoomOut": "Diminuir zoom",
+    "resetZoom": "Voltar ao tamanho da tela",
+    "questionImage": "Imagem da pergunta",
+    "answerImage": "Imagem da resposta"
   },
   "home": {
     "metaTitle": "Início · Sinapse",
@@ -469,7 +477,7 @@
     "newCardsList": "Cards novos",
     "draftLabel": "Card {n}",
     "removeDraft": "Remover card {n}",
-    "draftIncomplete": "Preencha a pergunta e a resposta, ou remova este card.",
+    "draftIncomplete": "Preencha a pergunta e a resposta (texto ou imagem), ou remova este card.",
     "addAnother": "Adicionar outro card",
     "addAnotherShortcut": "{key} + Enter adiciona outro card",
     "cardsStep": "Cards",
@@ -479,9 +487,19 @@
     "fromFile": "Do arquivo",
     "editDraft": "Editar card {n}",
     "doneEditing": "Concluir",
-    "draftNoQuestion": "Escreva a pergunta, ou remova este card.",
+    "draftNoQuestion": "Escreva a pergunta (ou adicione uma imagem), ou remova este card.",
     "missingCards": "Escreva um card ou importe um arquivo para começar.",
-    "cardsRange": "Cards {from}–{to} de {total}"
+    "cardsRange": "Cards {from}–{to} de {total}",
+    "addImage": "Adicionar imagem",
+    "addImageHint": "ou cole ou arraste aqui",
+    "replaceImage": "Trocar",
+    "removeImage": "Remover",
+    "imageUploading": "Enviando imagem…",
+    "imageFormat": "Use uma imagem JPG, PNG ou WebP.",
+    "imageTooLarge": "A imagem precisa ter no máximo 10 MB.",
+    "imageUploadFailed": "Não conseguimos enviar a imagem. Tente de novo.",
+    "waitImages": "Espere as imagens terminarem de enviar.",
+    "missingImages": "Esperando as imagens terminarem de enviar…"
   },
   "billing": {
     "inactiveTitle": "Sua assinatura não está ativa",

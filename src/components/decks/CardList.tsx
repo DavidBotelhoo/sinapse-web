@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/ui/Dialog";
 import { CardRow } from "./CardRow";
 import { SearchField } from "@/components/ui/SearchField";
 import { cardListClass, deckSectionClass } from "./deckSection";
-import { CardEditInline } from "./CardEditInline";
+import { CardEditInline, type CardEditValues } from "./CardEditInline";
 import {
   useCardsQuery,
   useDeleteCard,
@@ -92,10 +92,10 @@ export function CardList({ deckId, canEdit, counts, headerAction }: CardListProp
 
   const cardToDelete = allCards.find((c) => c.id === deletingId) ?? null;
 
-  function saveEdit(id: string, values: { question: string; answer: string }) {
+  function saveEdit(id: string, values: CardEditValues) {
     setTopError(null);
     update.mutate(
-      { deckId, id, question: values.question, answer: values.answer },
+      { deckId, id, ...values },
       {
         onSuccess: closeEditor,
         onError: (err) => {
@@ -175,6 +175,8 @@ export function CardList({ deckId, canEdit, counts, headerAction }: CardListProp
                 <CardEditInline
                   initialQuestion={card.question}
                   initialAnswer={card.answer}
+                  initialQuestionImage={card.questionImage}
+                  initialAnswerImage={card.answerImage}
                   saving={update.isPending && update.variables?.id === card.id}
                   onSave={(values) => saveEdit(card.id, values)}
                   onCancel={closeEditor}

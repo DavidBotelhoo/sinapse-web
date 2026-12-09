@@ -58,6 +58,16 @@ const BY_CODE: Record<string, Translated> = {
   COURSE_NOT_FOUND: { "es-AR": "No se encontró la carrera.", en: "Course not found." },
   DECK_NOT_FOUND: { "es-AR": "No se encontró el mazo.", en: "Deck not found." },
   CARD_NOT_FOUND: { "es-AR": "No se encontró la tarjeta.", en: "Card not found." },
+  CARD_IMAGE_TOO_LARGE: { "es-AR": "La imagen es demasiado grande.", en: "The image is too large." },
+  CARD_IMAGE_FORMAT: {
+    "es-AR": "No pudimos leer esa imagen. Usá JPG, PNG o WebP.",
+    en: "We couldn't read that image. Use JPG, PNG or WebP.",
+  },
+  CARD_IMAGE_NOT_FOUND: { "es-AR": "No se encontró la imagen. Subila de nuevo.", en: "Image not found. Upload it again." },
+  CARD_IMAGE_IN_USE: {
+    "es-AR": "Esa imagen ya está en otra tarjeta. Subila de nuevo.",
+    en: "That image is already on another card. Upload it again.",
+  },
 
   IMPORT_NOT_FOUND: { "es-AR": "No se encontró la importación.", en: "Import not found." },
   IMPORT_NOT_READY: { "es-AR": "La importación todavía no está lista.", en: "The import isn't ready yet." },
@@ -118,6 +128,14 @@ const BY_MESSAGE: Record<string, Translated> = {
     "es-AR": "La imagen es demasiado grande. Usá una foto de hasta 40 megapíxeles.",
     en: "The image is too large. Use a photo of up to 40 megapixels.",
   },
+  "A imagem precisa ter no máximo 10 MB.": {
+    "es-AR": "La imagen tiene que pesar como máximo 10 MB.",
+    en: "The image must be 10 MB or smaller.",
+  },
+  "A imagem é grande demais. Use uma de até 40 megapixels.": {
+    "es-AR": "La imagen es demasiado grande. Usá una de hasta 40 megapíxeles.",
+    en: "The image is too large. Use one of up to 40 megapixels.",
+  },
   "Envie uma imagem.": { "es-AR": "Subí una imagen.", en: "Upload an image." },
   "Use JPG, PNG ou WebP.": { "es-AR": "Usá JPG, PNG o WebP.", en: "Use JPG, PNG or WebP." },
   "Nenhum par para importar.": { "es-AR": "No hay nada para importar.", en: "Nothing to import." },
@@ -170,6 +188,11 @@ const BY_MESSAGE: Record<string, Translated> = {
   "Informe seu nome.": { "es-AR": "Ingresá tu nombre.", en: "Enter your first name." },
   "Informe seu sobrenome.": { "es-AR": "Ingresá tu apellido.", en: "Enter your last name." },
   "Informe a pergunta.": { "es-AR": "Ingresá la pregunta.", en: "Enter the question." },
+  "Informe a pergunta ou adicione uma imagem.": {
+    "es-AR": "Ingresá la pregunta o agregá una imagen.",
+    en: "Enter the question or add an image.",
+  },
+  "Imagem inválida.": { "es-AR": "Imagen inválida.", en: "Invalid image." },
   "Informe a resposta.": { "es-AR": "Ingresá la respuesta.", en: "Enter the answer." },
   "Informe uma senha.": { "es-AR": "Ingresá una contraseña.", en: "Enter a password." },
   "Informe a senha.": { "es-AR": "Ingresá la contraseña.", en: "Enter your password." },

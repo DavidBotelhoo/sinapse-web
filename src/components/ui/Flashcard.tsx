@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Sparkles } from "lucide-react";
 import { Tag } from "./Tag";
+import { CardImageButton, CardImageThumb, ImageLightbox, type CardImageData } from "./CardImage";
 import { cn } from "@/lib/cn";
 import { useTranslations } from "next-intl";
 
@@ -50,6 +51,10 @@ function ScrollArea({ children }: { children: ReactNode }) {
 export type FlashcardProps = {
   question: ReactNode;
   answer: ReactNode;
+  /** Imagem da pergunta: embaixo do texto na frente e em miniatura no verso. */
+  questionImage?: CardImageData | null;
+  /** Imagem da resposta: embaixo do texto da resposta. */
+  answerImage?: CardImageData | null;
   subject?: string;
   year?: string;
   flipped: boolean;
@@ -71,6 +76,8 @@ export type FlashcardProps = {
 export function Flashcard({
   question,
   answer,
+  questionImage,
+  answerImage,
   subject,
   year,
   flipped,
@@ -83,6 +90,11 @@ export function Flashcard({
 }: FlashcardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const t = useTranslations("ui");
+  // Imagem ampliada (opção B): abre por cima, sem virar o card.
+  const [zoomed, setZoomed] = useState<"question" | "answer" | null>(null);
+  const zoomedImage = zoomed === "question" ? questionImage : zoomed === "answer" ? answerImage : null;
+  const hasQuestionText = !(typeof question === "string" && question.trim() === "");
+  const hasAnswerText = !(typeof answer === "string" && answer.trim() === "");
 
   useEffect(() => {
     if (autoFocus) ref.current?.focus({ preventScroll: true });
@@ -130,7 +142,18 @@ export function Flashcard({
             <Tag>{t("question")}</Tag>
           </div>
           <ScrollArea>
-            <CardText className={cn(textBase, isLong(question) ? textLong : textShort)}>{question}</CardText>
+            <div className="flex flex-col gap-4">
+              {hasQuestionText ? (
+                <CardText className={cn(textBase, isLong(question) ? textLong : textShort)}>{question}</CardText>
+              ) : null}
+              {questionImage ? (
+                <CardImageButton
+                  image={questionImage}
+                  alt={t("questionImage")}
+                  onOpen={() => setZoomed("question")}
+                />
+              ) : null}
+            </div>
           </ScrollArea>
           <p className="m-0 text-center font-sans font-medium text-[12px] leading-4 text-ink-muted">
             <span className="[@media(hover:none)]:hidden">
@@ -149,18 +172,45 @@ export function Flashcard({
             </span>
             {meta ? <span>{meta}</span> : null}
           </div>
-          <p className="m-0 pb-4 border-b border-line font-sans font-medium text-[14px] leading-5 text-ink-muted line-clamp-3 shrink-0">
-            {question}
-          </p>
+          <div className="flex items-center gap-3 pb-4 border-b border-line shrink-0">
+            {questionImage ? (
+              <CardImageThumb
+                image={questionImage}
+                alt={t("questionImage")}
+                onOpen={() => setZoomed("question")}
+              />
+            ) : null}
+            <p className="m-0 font-sans font-medium text-[14px] leading-5 text-ink-muted line-clamp-3">
+              {hasQuestionText ? question : t("questionImage")}
+            </p>
+          </div>
           {/* Sempre no DOM: a altura do card não muda ao virar. */}
           <ScrollArea>
-            <CardText className={cn(textBase, isLong(answer, longAnswer) ? textLong : textShort)}>{answer}</CardText>
+            <div className="flex flex-col gap-4">
+              {hasAnswerText ? (
+                <CardText className={cn(textBase, isLong(answer, longAnswer) ? textLong : textShort)}>
+                  {answer}
+                </CardText>
+              ) : null}
+              {answerImage ? (
+                <CardImageButton
+                  image={answerImage}
+                  alt={t("answerImage")}
+                  onOpen={() => setZoomed("answer")}
+                />
+              ) : null}
+            </div>
           </ScrollArea>
         </Face>
       </div>
       <span className="sr-only" aria-live="polite">
-        {flipped ? answer : null}
+        {flipped ? (hasAnswerText ? answer : answerImage ? t("answerImage") : null) : null}
       </span>
+      <ImageLightbox
+        image={zoomedImage ?? null}
+        alt={zoomed === "answer" ? t("answerImage") : t("questionImage")}
+        onClose={() => setZoomed(null)}
+      />
     </div>
   );
 }
@@ -181,6 +231,8 @@ function Face({
   return (
     <div
       aria-hidden={!visible}
+      // A face escondida sai do foco e dos cliques (a imagem dela não pode ser ampliada por trás).
+      inert={!visible}
       className={cn(
         "col-start-1 row-start-1 min-h-0 flex flex-col gap-4 p-6 md:p-8 rounded-xl border border-line bg-surface shadow-md",
         "[backface-visibility:hidden]",

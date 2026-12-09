@@ -16,6 +16,8 @@ import {
   ManualCardsEditor,
   draftComplete,
   draftHasText,
+  draftToCard,
+  draftsUploading,
   focusDraft,
   markIncomplete,
   newDraft,
@@ -107,11 +109,14 @@ export default function CriarDeckPage() {
 
   const reading = files.some((file) => file.detail?.status !== "READY" && file.detail?.status !== "FAILED");
   const readyCount = drafts.filter(draftComplete).length;
-  const missingAnswers = drafts.filter((d) => d.fileKey && d.question.trim() && !d.answer.trim()).length;
+  const missingAnswers = drafts.filter(
+    (d) => d.fileKey && (d.question.trim() || d.questionImage) && !d.answer.trim() && !d.answerImage,
+  ).length;
   const started = files.length > 0 || drafts.length > 0;
 
   const missing = useMemo<MissingStep | null>(() => {
     if (reading) return "import-reading";
+    if (draftsUploading(drafts)) return "image-uploading";
     if (!drafts.some(draftHasText)) return "cards";
     if (!effectiveName.trim()) return "name";
     if (values.year === null) return "year";
@@ -128,12 +133,10 @@ export default function CriarDeckPage() {
         setDrafts(marked);
         setPage(pageOfDraft(marked, firstInvalid.key, CARDS_PER_PAGE));
       });
-      focusDraft(firstInvalid.key, firstInvalid.question.trim() ? "answer" : "question");
+      focusDraft(firstInvalid.key, firstInvalid.question.trim() || firstInvalid.questionImage ? "answer" : "question");
       return;
     }
-    const cards = drafts
-      .filter(draftComplete)
-      .map((d) => ({ question: d.question.trim(), answer: d.answer.trim() }));
+    const cards = drafts.filter(draftComplete).map(draftToCard);
     if (cards.length === 0) return;
 
     setTopError(null);

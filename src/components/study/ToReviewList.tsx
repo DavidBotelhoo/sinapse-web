@@ -1,4 +1,6 @@
+import Image from "next/image";
 import { Tag } from "@/components/ui/Tag";
+import type { CardImageData } from "@/components/ui/CardImage";
 import { cn } from "@/lib/cn";
 import { useTranslations } from "next-intl";
 import type { Messages } from "@/i18n/messages";
@@ -6,6 +8,8 @@ import type { Messages } from "@/i18n/messages";
 export type ToReviewItem = {
   id: string;
   question: string;
+  /** Imagem da pergunta, em miniatura (a pergunta pode ser só a imagem). */
+  image?: CardImageData | null;
   meta: string;
   due: string;
 };
@@ -27,6 +31,7 @@ export function returnsLabel(dues: ReadonlyArray<string>, t: StudyT, now = Date.
 /** "Para rever": os cards com Errei, no resumo da sessão (ss-card + ss-list). */
 export function ToReviewList({ items, className }: { items: ReadonlyArray<ToReviewItem>; className?: string }) {
   const t = useTranslations("study");
+  const tUi = useTranslations("ui");
   if (items.length === 0) return null;
   return (
     <section
@@ -43,8 +48,18 @@ export function ToReviewList({ items, className }: { items: ReadonlyArray<ToRevi
         {items.map((it, i) => (
           <li key={it.id} className={cn("flex gap-3 py-3", i === 0 ? "pt-0" : "border-t border-line")}>
             <span aria-hidden className="mt-[7px] size-[10px] shrink-0 rounded-[3px] bg-again" />
-            <p className="m-0 text-ink">
-              {it.question}
+            {it.image ? (
+              <Image
+                src={it.image.thumbUrl}
+                alt=""
+                width={80}
+                height={80}
+                unoptimized
+                className="size-10 shrink-0 rounded-sm border border-line object-cover bg-surface-2"
+              />
+            ) : null}
+            <p className="m-0 min-w-0 text-ink">
+              {it.question.trim() ? it.question : tUi("questionImage")}
               <small className="block font-sans font-medium text-[12px] leading-4 text-ink-muted">{it.meta}</small>
             </p>
           </li>

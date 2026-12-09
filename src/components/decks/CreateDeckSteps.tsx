@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 export type MissingStep =
   | "cards"
   | "import-reading"
+  | "image-uploading"
   | "name"
   | "year"
   | "subjects";
@@ -10,6 +11,7 @@ export type MissingStep =
 const MISSING_KEY = {
   cards: "missingCards",
   "import-reading": "missingReading",
+  "image-uploading": "missingImages",
   name: "missingName",
   year: "missingYear",
   subjects: "missingSubjects",

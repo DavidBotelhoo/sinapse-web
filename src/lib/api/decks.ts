@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { api } from "./client";
 import type { components } from "./schema";
+import type { NewCardInput } from "./cards";
 
 export type DeckListItem = components["schemas"]["DeckListItemDto"];
 export type DeckListResponse = components["schemas"]["DeckListResponseDto"];
@@ -74,7 +75,7 @@ type CreateDeckInput = {
   /** Arquivos usados para montar os cards (a API marca como usados e apaga do storage). */
   importIds: ReadonlyArray<string>;
   /** Os cards do deck, na ordem da tela: escritos à mão e vindos dos arquivos, já editados. */
-  cards: ReadonlyArray<{ question: string; answer: string }>;
+  cards: ReadonlyArray<NewCardInput>;
   name: string;
   year: number;
   subjectIds: ReadonlyArray<string>;
@@ -88,7 +89,12 @@ export function useCreateDeck() {
       const { data } = await api.POST("/v1/decks", {
         body: {
           importIds: [...input.importIds],
-          cards: input.cards.map((c) => ({ question: c.question, answer: c.answer })),
+          cards: input.cards.map((c) => ({
+            question: c.question,
+            answer: c.answer,
+            questionImageId: c.questionImageId ?? null,
+            answerImageId: c.answerImageId ?? null,
+          })),
           name: input.name,
           year: input.year,
           subjectIds: [...input.subjectIds],

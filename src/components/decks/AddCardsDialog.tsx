@@ -13,6 +13,8 @@ import {
   ManualCardsEditor,
   draftComplete,
   draftHasText,
+  draftToCard,
+  draftsUploading,
   focusDraft,
   newDraft,
   type CardDraft,
@@ -68,6 +70,7 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
   const busy = createCards.isPending || appendImport.isPending;
   const manualDirty = drafts.some(draftHasText);
   const readyCount = drafts.filter(draftComplete).length;
+  const uploading = draftsUploading(drafts);
 
   // Clicar fora ou apertar Esc não fecha com cards escritos (nem no meio do envio): só "Cancelar".
   function softClose() {
@@ -83,7 +86,7 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
         setDrafts(marked);
         setManualError(null);
       });
-      focusDraft(firstInvalid.key, firstInvalid.question.trim() ? "answer" : "question");
+      focusDraft(firstInvalid.key, firstInvalid.question.trim() || firstInvalid.questionImage ? "answer" : "question");
       return;
     }
     const toSend = drafts.filter(draftComplete);
@@ -95,7 +98,7 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
     try {
       await createCards.mutateAsync({
         deckId,
-        cards: toSend.map((d) => ({ question: d.question.trim(), answer: d.answer.trim() })),
+        cards: toSend.map(draftToCard),
         onCreated: (n) => {
           done = n;
           setProgress({ done: n, total: toSend.length });
@@ -171,7 +174,7 @@ function AddCardsDialogBody({ deckId, onClose }: AddCardsDialogProps) {
             <Button
               variant="primary"
               onClick={submitManual}
-              disabled={!manualDirty || busy}
+              disabled={!manualDirty || busy || uploading}
               loading={createCards.isPending}
               loadingText={
                 progress
