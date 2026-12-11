@@ -3,6 +3,7 @@ import { getMeOrRedirect } from "@/lib/api/me";
 import { getAgenda, getMeStats, getRecentDecks } from "@/lib/api/studyServer";
 import { Avatar } from "@/components/ui/Avatar";
 import { HomeStats } from "@/components/home/HomeStats";
+import { OralShortcut } from "@/components/home/OralShortcut";
 import { RecentDecks } from "@/components/home/RecentDecks";
 import { CreateDeckBanner } from "@/components/home/CreateDeckBanner";
 import { AgendaCard } from "@/components/home/AgendaCard";
@@ -45,6 +46,8 @@ export default async function InicioPage() {
       </header>
 
       <HomeStats stats={stats} today={today} />
+
+      <OralShortcut />
 
       <div className="flex flex-col md:flex-row md:flex-wrap md:items-start gap-7 md:gap-6">
         <div className="flex-[2_1_560px] min-w-0 flex flex-col gap-7 md:gap-8">

@@ -5,6 +5,7 @@ import { Mic, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/StatCard";
+import { StudyTabs } from "@/components/study/StudyTabs";
 import { useOralSets, type OralSetSummary } from "@/lib/api/oral";
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/i18n/format";
@@ -15,7 +16,8 @@ export default function OralPage() {
   const items = sets.data ?? [];
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 md:gap-8">
+      <StudyTabs current="oral" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="m-0 font-display font-bold text-title-1 text-ink">{t("title")}</h1>

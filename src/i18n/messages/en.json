@@ -188,6 +188,7 @@
     "answerImage": "Answer image"
   },
   "home": {
+    "oralShortcut": "Practice for your oral exam",
     "metaTitle": "Home · Sinapse",
     "hello": "Hi, {name}",
     "dueToday": "{cards} to review today.",
@@ -594,6 +595,7 @@
     "previewLocked": "Preview with {shown} of {total, plural, one {# card} other {# cards}}. Save the deck to see and study them all."
   },
   "nav": {
+    "studyModes": "Ways to study",
     "main": "Main navigation",
     "home": "Home",
     "flashcards": "Flashcards",

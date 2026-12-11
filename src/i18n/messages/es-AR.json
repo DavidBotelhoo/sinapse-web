@@ -188,6 +188,7 @@
     "answerImage": "Imagen de la respuesta"
   },
   "home": {
+    "oralShortcut": "Practicar para el oral",
     "metaTitle": "Inicio · Sinapse",
     "hello": "Hola, {name}",
     "dueToday": "{cards} para repasar hoy.",
@@ -594,6 +595,7 @@
     "previewLocked": "Vista previa con {shown} de {total, plural, one {# tarjeta} other {# tarjetas}}. Guardá el mazo para ver y estudiar todas."
   },
   "nav": {
+    "studyModes": "Formas de estudiar",
     "main": "Navegación principal",
     "home": "Inicio",
     "flashcards": "Flashcards",

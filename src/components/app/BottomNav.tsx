@@ -97,5 +97,7 @@ export function BottomNav() {
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
   if (href === "/inicio") return pathname === "/inicio";
+  // No celular, o Oral é uma aba de Estudar.
+  if (href === "/estudar" && (pathname === "/oral" || pathname.startsWith("/oral/"))) return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
