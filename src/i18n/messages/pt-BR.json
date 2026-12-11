@@ -188,6 +188,7 @@
     "answerImage": "Imagem da resposta"
   },
   "home": {
+    "oralShortcut": "Treinar para o oral",
     "metaTitle": "Início · Sinapse",
     "hello": "Olá, {name}",
     "dueToday": "{cards} para revisar hoje.",
@@ -594,6 +595,7 @@
     "previewLocked": "Prévia com {shown} de {total, plural, one {# card} other {# cards}}. Salve o deck para ver e estudar todos."
   },
   "nav": {
+    "studyModes": "Formas de estudar",
     "main": "Navegação principal",
     "home": "Início",
     "flashcards": "Flashcards",
