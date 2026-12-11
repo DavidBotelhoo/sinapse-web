@@ -36,16 +36,20 @@ src/
     (app)/flashcards/page.tsx         abas Todos | Meus | Da comunidade | Favoritos
     (app)/flashcards/novo/page.tsx    importar PDF/Word e criar deck (no celular, sem barra inferior)
     (app)/flashcards/[deckId]/page.tsx  detalhe do deck: meu ou salvo da comunidade
+    (app)/oral/page.tsx               modo Oral: conjuntos de perguntas e domínio
+    (app)/oral/novo/page.tsx          prompt para a IA, envio do arquivo, prévia editável
+    (app)/oral/[setId]/page.tsx       domínio por tema e escolha da rodada (tema ou todos, quantidade)
     (app)/comunidade/page.tsx
     (app)/comunidade/[deckId]/page.tsx  prévia de um deck público antes de salvar
     (app)/perfil/page.tsx             aba Conta
     (app)/perfil/assinatura/page.tsx  aba Assinatura
     (foco)/layout.tsx                 sem sidebar nem barra inferior; protegido como o (app)
     (foco)/estudar/sessao/[id]/page.tsx  pergunta → resposta → avaliação → resumo
+    (foco)/oral/sessao/[id]/page.tsx  professor pergunta (voz) → resposta falada ou escrita → correção → "discordo" → resumo
     layout.tsx  globals.css
   components/
     ui/          os componentes do design system (Button, TextField, Tag, Chip, Avatar, SegmentedTabs, ...)
-    <feature>/   peças de cada área (study/, decks/, home/, auth/, billing/)
+    <feature>/   peças de cada área (study/, decks/, oral/, home/, auth/, billing/)
   lib/
     api/         schema.d.ts gerado, client.ts (openapi-fetch), queries/
     utils/

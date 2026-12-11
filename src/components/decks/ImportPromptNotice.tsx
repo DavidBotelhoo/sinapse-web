@@ -36,12 +36,23 @@ async function copyText(text: string) {
 /**
  * Conteúdo do card acima de "Arquivo": ainda não lemos resumos, mas a IA da pessoa monta o
  * arquivo. O título e a moldura vêm do card da página (`Section` em `flashcards/novo`).
+ * O Oral (`oral/novo`) passa o próprio prompt e os próprios textos.
  */
-export function ImportPromptNotice({ className }: { className?: string }) {
+export function ImportPromptNotice({
+  className,
+  prompt: promptOverride,
+  intro,
+  outro,
+}: {
+  className?: string;
+  prompt?: string;
+  intro?: string;
+  outro?: string;
+}) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const t = useTranslations("decks");
-  const prompt = t("importPrompt");
+  const prompt = promptOverride ?? t("importPrompt");
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -59,7 +70,7 @@ export function ImportPromptNotice({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       <p className="m-0 font-sans text-body text-ink-muted">
-        {t("promptIntro")}
+        {intro ?? t("promptIntro")}
       </p>
 
       <div className="flex flex-col rounded-md border border-line bg-bg">
@@ -90,7 +101,7 @@ export function ImportPromptNotice({ className }: { className?: string }) {
       </div>
 
       <p className="m-0 font-sans font-medium text-[14px] leading-5 text-ink">
-        {t("promptOutro")}
+        {outro ?? t("promptOutro")}
       </p>
     </div>
   );

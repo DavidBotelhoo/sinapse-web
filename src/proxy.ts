@@ -21,6 +21,7 @@ export const config = {
     "/inicio",
     "/estudar/:path*",
     "/flashcards/:path*",
+    "/oral/:path*",
     "/comunidade/:path*",
     "/perfil/:path*",
   ],
