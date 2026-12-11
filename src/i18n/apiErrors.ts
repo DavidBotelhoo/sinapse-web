@@ -88,6 +88,28 @@ const BY_CODE: Record<string, Translated> = {
     en: "Nothing to study right now in this selection. Your cards are up to date.",
   },
 
+  ORAL_SET_NOT_FOUND: { "es-AR": "No se encontró el conjunto de preguntas.", en: "Question set not found." },
+  ORAL_SESSION_NOT_FOUND: { "es-AR": "No se encontró la ronda del oral.", en: "Oral round not found." },
+  ORAL_ATTEMPT_NOT_FOUND: { "es-AR": "No se encontró la respuesta.", en: "Answer not found." },
+  ORAL_NO_QUESTIONS: { "es-AR": "Ese tema no tiene preguntas.", en: "That topic has no questions." },
+  ORAL_QUESTION_NOT_IN_SESSION: {
+    "es-AR": "Esa pregunta no es de esta ronda.",
+    en: "That question isn't part of this round.",
+  },
+  ORAL_ALREADY_ANSWERED: {
+    "es-AR": "Ya respondiste esa pregunta en esta ronda.",
+    en: "You already answered that question in this round.",
+  },
+  ORAL_ALREADY_DISPUTED: { "es-AR": "Esa corrección ya fue revisada.", en: "That grade has already been reviewed." },
+  ORAL_DISPUTE_LIMIT: {
+    "es-AR": "Ya usaste las revisiones de hoy. Mañana hay más.",
+    en: "You've used today's reviews. More tomorrow.",
+  },
+  ORAL_GRADER_UNAVAILABLE: {
+    "es-AR": "No pudimos corregir ahora. Probá de nuevo en unos instantes.",
+    en: "We couldn't grade it right now. Try again in a moment.",
+  },
+
   SUBSCRIPTION_REQUIRED: {
     "es-AR": "Suscribite a Sinapse para volver a estudiar e importar archivos. Tus mazos siguen guardados.",
     en: "Subscribe to Sinapse to study and import files again. Your decks are still saved.",
@@ -138,6 +160,13 @@ const BY_MESSAGE: Record<string, Translated> = {
   },
   "Envie uma imagem.": { "es-AR": "Subí una imagen.", en: "Upload an image." },
   "Use JPG, PNG ou WebP.": { "es-AR": "Usá JPG, PNG o WebP.", en: "Use JPG, PNG or WebP." },
+  "Esse arquivo já foi usado.": {
+    "es-AR": "Ese archivo ya se usó. Subilo de nuevo.",
+    en: "That file was already used. Upload it again.",
+  },
+  "Informe ao menos um ponto-chave.": { "es-AR": "Poné al menos un punto clave.", en: "Add at least one key point." },
+  "Adicione ao menos uma pergunta.": { "es-AR": "Agregá al menos una pregunta.", en: "Add at least one question." },
+  "Responda a pergunta.": { "es-AR": "Respondé la pregunta.", en: "Answer the question." },
   "Nenhum par para importar.": { "es-AR": "No hay nada para importar.", en: "Nothing to import." },
   "Matéria inválida para o curso.": { "es-AR": "Materia inválida para la carrera.", en: "Invalid subject for the course." },
   "Sua conta tem acesso vitalício. Não precisa assinar.": {

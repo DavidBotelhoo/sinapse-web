@@ -635,6 +635,163 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/oral/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envia o arquivo de perguntas do Oral (PDF ou Word, formato do prompt do app). */
+        post: operations["OralController_createImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oral/imports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prévia do arquivo: perguntas lidas e as que precisam de revisão. */
+        get: operations["OralController_getImport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oral/sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conjuntos do aluno, com o domínio geral de cada um. */
+        get: operations["OralController_listSets"];
+        put?: never;
+        /** Cria o conjunto com as perguntas da prévia. */
+        post: operations["OralController_createSet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oral/sets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conjunto com os temas (para escolher no teste) e o domínio de cada um. */
+        get: operations["OralController_getSet"];
+        put?: never;
+        post?: never;
+        /** Apaga o conjunto, as sessões e as respostas dele. */
+        delete: operations["OralController_deleteSet"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oral/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Começa uma rodada: um tema ou todos ("que o professor sorteie").
+         * @description Prioriza as perguntas nunca respondidas e depois as de nota mais baixa na última tentativa.
+         */
+        post: operations["OralController_startSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oral/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OralController_getSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oral/sessions/{id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Responde uma pergunta da sessão; a IA corrige na hora. */
+        post: operations["OralController_submitAnswer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oral/sessions/{id}/speech": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A voz do professor: o MP3 de uma fala, gerado pelo Google e guardado para reusar. */
+        post: operations["OralController_speak"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/oral/attempts/{id}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Discordo da correção": o modelo de revisão corrige de novo e a nota dele passa a valer. */
+        post: operations["OralController_dispute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -916,8 +1073,19 @@ export interface components {
             counts: components["schemas"]["DeckListCountsDto"];
         };
         CreateDeckCardDto: {
+            /** @description Pode ficar vazia se houver questionImageId. */
             question: string;
             answer: string;
+            /**
+             * Format: uuid
+             * @description Id de POST /card-images.
+             */
+            questionImageId?: string | null;
+            /**
+             * Format: uuid
+             * @description Id de POST /card-images.
+             */
+            answerImageId?: string | null;
         };
         CreateDeckDto: {
             /**
@@ -1571,6 +1739,169 @@ export interface components {
             received: boolean;
             /** @description O evento ja tinha sido processado; nada foi refeito. */
             duplicate: boolean;
+        };
+        /**
+         * @description Idioma detectado nas perguntas; null se não deu para saber.
+         * @enum {string}
+         */
+        OralLanguage: "PT_BR" | "ES_AR" | "EN";
+        OralImportQuestionDto: {
+            topic: string | null;
+            question: string;
+            /** @description Vazia se o arquivo não trouxe e a IA não completou. */
+            answer: string;
+            /** @description Pontos-chave da rubrica (pode vir vazio). */
+            points: string[];
+            /** @description Resposta ou pontos escritos pela IA. */
+            aiGenerated: boolean;
+            /** @description Destacar na prévia: incompleta ou escrita pela IA. */
+            needsReview: boolean;
+        };
+        OralImportDetailDto: {
+            id: string;
+            /** @enum {string} */
+            status: "PENDING" | "PROCESSING" | "READY" | "FAILED" | "CONSUMED";
+            /**
+             * @description 0..100.
+             * @example 50
+             */
+            progress: number;
+            suggestedName: string;
+            questionsFound: number | null;
+            /** @description Perguntas para revisar. */
+            needsReviewCount: number | null;
+            /** @description Idioma detectado nas perguntas; null se não deu para saber. */
+            language: components["schemas"]["OralLanguage"] | null;
+            questions: components["schemas"]["OralImportQuestionDto"][];
+            error: string | null;
+        };
+        CreateOralQuestionDto: {
+            /** @description Tema; vazio = sem tema. */
+            topic?: string | null;
+            question: string;
+            /** @description Resposta de referência. */
+            answer: string;
+            /** @description De 1 a 10 pontos-chave. */
+            points: string[];
+            /** @description Veio da IA e o aluno não mexeu. */
+            aiGenerated?: boolean;
+        };
+        CreateOralSetDto: {
+            /** @example Microbiologia: final oral */
+            title: string;
+            /** @description Arquivos de POST /oral/imports usados na montagem. Viram CONSUMED. */
+            importIds?: string[];
+            /** @description Idioma das perguntas (a voz e o comentário do professor). Ausente: detectado. */
+            language?: components["schemas"]["OralLanguage"];
+            /** @description As perguntas, na ordem. */
+            questions: components["schemas"]["CreateOralQuestionDto"][];
+        };
+        OralTopicMasteryDto: {
+            /** @description null = perguntas sem tema. */
+            topic: string | null;
+            questionCount: number;
+            answeredCount: number;
+            /** @description 0..100; null sem respostas. */
+            mastery: number | null;
+        };
+        OralSetDetailDto: {
+            id: string;
+            title: string;
+            questionCount: number;
+            answeredCount: number;
+            /** @description 0..100; null sem respostas. */
+            mastery: number | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Na ordem do arquivo. Um só item com topic null: o arquivo não tinha temas. */
+            topics: components["schemas"]["OralTopicMasteryDto"][];
+        };
+        OralSetSummaryDto: {
+            id: string;
+            title: string;
+            questionCount: number;
+            answeredCount: number;
+            /** @description 0..100; null sem respostas. */
+            mastery: number | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        StartOralSessionDto: {
+            /** Format: uuid */
+            setId: string;
+            /** @description Tema escolhido. Ausente ou null: "que o professor sorteie" (todos os temas). */
+            topic?: string | null;
+            /** @default 5 */
+            size: number;
+        };
+        OralAttemptPointDto: {
+            /** @description O ponto-chave da rubrica. */
+            text: string;
+            /** @enum {string} */
+            status: "covered" | "partial" | "missing";
+            /** @description O que faltou ou estava errado. */
+            note: string | null;
+        };
+        OralAttemptDto: {
+            id: string;
+            questionId: string;
+            /** @enum {string} */
+            mode: "VOICE" | "TEXT";
+            transcript: string;
+            /** @description 0..100. Com revisão, a nota da revisão. */
+            score: number;
+            /** @description Com revisão, a correção da revisão. */
+            points: components["schemas"]["OralAttemptPointDto"][];
+            /** @description Afirmações erradas do aluno. */
+            errors: string[];
+            /** @description Fala do professor (para ler em voz alta). */
+            feedback: string;
+            /** @description Repergunta do professor. */
+            followUp: string | null;
+            /** @description Resposta de referência, mostrada depois da correção. */
+            referenceAnswer: string;
+            /** @description O aluno contestou e a correção foi refeita. */
+            reviewed: boolean;
+            /** @description Nota da primeira correção (0..100), quando houve revisão. */
+            originalScore: number | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OralSessionQuestionDto: {
+            id: string;
+            topic: string | null;
+            /** @description A pergunta, como o professor fala. */
+            question: string;
+            attempt: components["schemas"]["OralAttemptDto"] | null;
+        };
+        OralSessionDto: {
+            id: string;
+            setId: string;
+            setTitle: string;
+            /** @description null = todos os temas. */
+            topic: string | null;
+            /** @description Idioma das perguntas e do comentário do professor; null: use o idioma do app (não deu para saber). */
+            language: components["schemas"]["OralLanguage"] | null;
+            /** @description Na ordem sorteada. */
+            questions: components["schemas"]["OralSessionQuestionDto"][];
+            /** Format: date-time */
+            finishedAt: string | null;
+            /** @description Contestações que o aluno ainda pode fazer hoje. */
+            disputesLeftToday: number;
+        };
+        SubmitOralAnswerDto: {
+            /** Format: uuid */
+            questionId: string;
+            /** @description O que o aluno disse (transcrito) ou escreveu. */
+            transcript: string;
+            /** @enum {string} */
+            mode: "VOICE" | "TEXT";
+        };
+        OralSpeechDto: {
+            /** @description O que o professor vai dizer: a pergunta, o comentário ou uma frase dele. */
+            text: string;
+            /** @description Idioma da fala (escolhe a voz). Ausente: o idioma do app. */
+            language?: components["schemas"]["OralLanguage"];
         };
     };
     responses: never;
@@ -3726,6 +4057,661 @@ export interface operations {
             };
             /** @description INVALID_WEBHOOK_SIGNATURE */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_createImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description PDF ou DOCX, ate 20 MB.
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportCreatedDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description SUBSCRIPTION_REQUIRED: sem assinatura ativa (conta so leitura). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_getImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OralImportDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description IMPORT_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_listSets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OralSetSummaryDto"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_createSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOralSetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OralSetDetailDto"];
+                };
+            };
+            /** @description VALIDATION_ERROR ou IMPORT_NOT_READY. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description SUBSCRIPTION_REQUIRED: sem assinatura ativa (conta so leitura). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description IMPORT_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description IMPORT_ALREADY_USED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_getSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OralSetDetailDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_SET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_deleteSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_SET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_startSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartOralSessionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OralSessionDto"];
+                };
+            };
+            /** @description VALIDATION_ERROR ou ORAL_NO_QUESTIONS (tema sem perguntas). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description SUBSCRIPTION_REQUIRED: sem assinatura ativa (conta so leitura). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_SET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_getSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OralSessionDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_submitAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitOralAnswerDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OralAttemptDto"];
+                };
+            };
+            /** @description VALIDATION_ERROR ou ORAL_QUESTION_NOT_IN_SESSION. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description SUBSCRIPTION_REQUIRED: sem assinatura ativa (conta so leitura). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_ALREADY_ANSWERED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_GRADER_UNAVAILABLE: a IA de correção está fora do ar ou sem chave. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_speak: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OralSpeechDto"];
+            };
+        };
+        responses: {
+            /** @description O áudio (MP3). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
+                };
+            };
+            /** @description Sem voz da nuvem (sem credencial, cota do mês gasta ou Google fora do ar): use a voz do navegador. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description SUBSCRIPTION_REQUIRED: sem assinatura ativa (conta so leitura). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OralController_dispute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OralAttemptDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description SUBSCRIPTION_REQUIRED: sem assinatura ativa (conta so leitura). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_ATTEMPT_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_ALREADY_DISPUTED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_DISPUTE_LIMIT: acabaram as revisões do dia. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ORAL_GRADER_UNAVAILABLE: a IA de correção está fora do ar ou sem chave. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

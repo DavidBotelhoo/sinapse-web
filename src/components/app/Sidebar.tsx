@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, Layers, Play, Settings, Users, type LucideIcon } from "lucide-react";
+import { House, Layers, Mic, Play, Settings, Users, type LucideIcon } from "lucide-react";
 import { Wordmark } from "./Wordmark";
 import { Avatar } from "@/components/ui/Avatar";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -29,6 +29,7 @@ export function Sidebar({ initialTodayCount }: { initialTodayCount?: number }) {
     { href: "/inicio", label: t("home"), icon: House },
     { href: "/estudar", label: t("study"), icon: Play, count: todayCount > 0 ? todayCount : undefined },
     { href: "/flashcards", label: t("flashcards"), icon: Layers },
+    { href: "/oral", label: t("oral"), icon: Mic },
     { href: "/comunidade", label: t("community"), icon: Users },
   ];
 

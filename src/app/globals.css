@@ -27,3 +27,28 @@ html[data-hide-bottom-nav] [data-sinapse-bottom-nav] {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* Modo Oral: o professor mexe a boca enquanto fala, pisca e balança de leve a cabeça. */
+@keyframes sn-talk {
+  0% { transform: scaleY(0.25); }
+  40% { transform: scaleY(1); }
+  70% { transform: scaleY(0.5); }
+  100% { transform: scaleY(0.85); }
+}
+@keyframes sn-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+@keyframes sn-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.012); }
+}
+@keyframes sn-gesture {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(5deg); }
+  70% { transform: rotate(-2deg); }
+}
+@keyframes sn-nod {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(1.5px) rotate(-1.2deg); }
+}
